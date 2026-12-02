@@ -39,6 +39,16 @@ The APK is written to `dist/Dalili.apk`. APKs are ignored by Git because they ar
 
 Use `ANDROID_AVD=Your_AVD_Name npm run android` to choose another emulator. Set `ANDROID_SERIAL` to select a specific connected device for installation.
 
+## AI backend
+
+The assistant's answers come from the FastAPI backend in `backend/` (setup, local run and free hosting on Render: [backend/README.md](backend/README.md)). Point the app at it with `API_URL`:
+
+```sh
+API_URL=https://dalili-api.onrender.com npm run apk
+```
+
+Without `API_URL`, or when the backend cannot be reached, the app shows its built-in demo answers.
+
 ## Manual Flutter commands
 
 ```sh

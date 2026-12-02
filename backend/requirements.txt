@@ -1,0 +1,5 @@
+# torch is not needed: embeddings come from the LLM provider API.
+chromadb==1.5.9
+fastapi==0.165.0
+openai==3.62.2
+uvicorn[standard]==0.55.0

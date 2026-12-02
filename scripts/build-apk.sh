@@ -10,7 +10,7 @@ fi
 
 cd "$ROOT_DIR/mobile"
 flutter pub get
-flutter build apk --release
+flutter build apk --release ${API_URL:+--dart-define=API_URL=$API_URL}
 
 APK_SOURCE="$ROOT_DIR/mobile/build/app/outputs/flutter-apk/app-release.apk"
 APK_DEST="$ROOT_DIR/dist/Dalili.apk"
