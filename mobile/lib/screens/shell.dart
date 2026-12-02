@@ -9,6 +9,10 @@ import 'profile.dart';
 import 'sources.dart';
 import 'tracker.dart';
 
+/// Widths from the Material 3 window size classes.
+const _railBreakpoint = 720.0;
+const _maxContentWidth = 760.0;
+
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
 
@@ -21,196 +25,110 @@ class _ShellScreenState extends State<ShellScreen> {
   String? _askQuestion;
   int _askRequestId = 0;
 
-  List<Widget> get _screens => <Widget>[
-    HomeScreen(
-      key: const ValueKey('home-screen'),
-      onAsk: (question) => setState(() {
-        _selectedIndex = 2;
-        _askQuestion = question;
-        _askRequestId++;
-      }),
-      onSources: () => setState(() => _selectedIndex = 1),
-    ),
-    SourcesScreen(
-      key: const ValueKey('sources-screen'),
-      onAsk: (question) => setState(() {
-        _selectedIndex = 2;
-        _askQuestion = question;
-        _askRequestId++;
-      }),
-    ),
-    AskScreen(
-      key: const ValueKey('ask-screen'),
-      initialQuestion: _askQuestion,
-      requestId: _askRequestId,
-    ),
-    const TrackerScreen(key: ValueKey('tracker-screen')),
-    const ProfileScreen(key: ValueKey('profile-screen')),
+  void _openAsk(String question) => setState(() {
+    _selectedIndex = 2;
+    _askQuestion = question;
+    _askRequestId++;
+  });
+
+  void _select(int index) => setState(() => _selectedIndex = index);
+
+  static const _destinations = <(IconData, IconData, String)>[
+    (Icons.home_outlined, Icons.home_rounded, 'home'),
+    (Icons.explore_outlined, Icons.explore_rounded, 'sources'),
+    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'ask'),
+    (Icons.checklist_rounded, Icons.checklist_rounded, 'tracker'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'profile'),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final screens = _screens;
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: IndexedStack(index: _selectedIndex, children: screens),
-      ),
-      bottomNavigationBar: _BottomTabs(
-        selectedIndex: _selectedIndex,
-        onSelected: (index) => setState(() => _selectedIndex = index),
-      ),
-    );
-  }
-}
-
-class _BottomTabs extends StatelessWidget {
-  const _BottomTabs({required this.selectedIndex, required this.onSelected});
-
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  static const _icons = <IconData>[
-    Icons.home_outlined,
-    Icons.library_books_outlined,
-    Icons.chat_bubble_outline_rounded,
-    Icons.checklist_rounded,
-    Icons.person_outline_rounded,
-  ];
-  static const _labels = <String>[
-    'home',
-    'sources',
-    'ask',
-    'tracker',
-    'profile',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final state = context.watch<DaliliAppState>();
-    final languageCode = state.languageCode;
     final trackedCount =
         state.trackedProcedureIds.length + state.trackedHappeningIds.length;
-    final hideLabels = MediaQuery.textScalerOf(context).scale(12) >= 18;
-    return Material(
-      color: colors.surface,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: colors.outlineVariant)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 6, 4),
-            child: Row(
-              children: List<Widget>.generate(_labels.length, (index) {
-                final selected = selectedIndex == index;
-                final isAsk = index == 2;
-                final label = textFor(languageCode, _labels[index]);
-                return Expanded(
-                  child: Tooltip(
-                    message: label,
-                    child: Semantics(
-                      label: label,
-                      button: true,
-                      selected: selected,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(10),
-                        onTap: () => onSelected(index),
-                        child: SizedBox(
-                          height: 56,
-                          child: Stack(
-                            alignment: AlignmentDirectional.center,
-                            children: [
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (isAsk)
-                                    Container(
-                                      width: 44,
-                                      height: 30,
-                                      decoration: BoxDecoration(
-                                        color: colors.primary,
-                                        borderRadius: BorderRadius.circular(15),
-                                      ),
-                                      child: Icon(
-                                        _icons[index],
-                                        color: colors.onPrimary,
-                                        size: 19,
-                                      ),
-                                    )
-                                  else
-                                    Icon(
-                                      _icons[index],
-                                      color: selected
-                                          ? colors.primary
-                                          : colors.onSurfaceVariant,
-                                      size: 20,
-                                    ),
-                                  if (!hideLabels) ...[
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            color: selected || isAsk
-                                                ? colors.primary
-                                                : colors.onSurfaceVariant,
-                                            fontWeight: selected
-                                                ? FontWeight.w600
-                                                : FontWeight.w400,
-                                          ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              if (index == 3 && trackedCount > 0)
-                                PositionedDirectional(
-                                  top: 0,
-                                  end: 15,
-                                  child: Container(
-                                    constraints: const BoxConstraints(
-                                      minWidth: 16,
-                                      minHeight: 16,
-                                    ),
-                                    padding:
-                                        const EdgeInsetsDirectional.symmetric(
-                                          horizontal: 4,
-                                        ),
-                                    decoration: BoxDecoration(
-                                      color: colors.error,
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      '$trackedCount',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            color: colors.onError,
-                                            fontSize: 10,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
+
+    Widget icon(int index, {required bool selected}) {
+      final (outlined, filled, _) = _destinations[index];
+      final glyph = Icon(selected ? filled : outlined);
+      if (index != 3 || trackedCount == 0) return glyph;
+      return Badge.count(count: trackedCount, child: glyph);
+    }
+
+    final content = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            HomeScreen(
+              key: const ValueKey('home-screen'),
+              onAsk: _openAsk,
+              onSources: () => _select(1),
+              onTracker: () => _select(3),
             ),
-          ),
+            SourcesScreen(key: const ValueKey('sources-screen'), onAsk: _openAsk),
+            AskScreen(
+              key: const ValueKey('ask-screen'),
+              initialQuestion: _askQuestion,
+              requestId: _askRequestId,
+            ),
+            const TrackerScreen(key: ValueKey('tracker-screen')),
+            const ProfileScreen(key: ValueKey('profile-screen')),
+          ],
         ),
       ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= _railBreakpoint) {
+          return Scaffold(
+            body: SafeArea(
+              child: Row(
+                children: [
+                  NavigationRail(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: _select,
+                    labelType: NavigationRailLabelType.all,
+                    backgroundColor: Colors.transparent,
+                    groupAlignment: -0.85,
+                    destinations: [
+                      for (var i = 0; i < _destinations.length; i++)
+                        NavigationRailDestination(
+                          icon: icon(i, selected: false),
+                          selectedIcon: icon(i, selected: true),
+                          label: Text(textFor(state.languageCode, _destinations[i].$3)),
+                        ),
+                    ],
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: content),
+                ],
+              ),
+            ),
+          );
+        }
+        final largeText = MediaQuery.textScalerOf(context).scale(12) >= 18;
+        return Scaffold(
+          body: SafeArea(bottom: false, child: content),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _select,
+            height: 68,
+            labelBehavior: largeText
+                ? NavigationDestinationLabelBehavior.onlyShowSelected
+                : NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              for (var i = 0; i < _destinations.length; i++)
+                NavigationDestination(
+                  icon: icon(i, selected: false),
+                  selectedIcon: icon(i, selected: true),
+                  label: textFor(state.languageCode, _destinations[i].$3),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

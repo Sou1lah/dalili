@@ -1,63 +1,86 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../app_state.dart';
 import '../data.dart';
 import '../widgets.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({this.onAsk, this.onSources, super.key});
+  const HomeScreen({this.onAsk, this.onSources, this.onTracker, super.key});
 
   final ValueChanged<String>? onAsk;
   final VoidCallback? onSources;
+  final VoidCallback? onTracker;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final state = context.watch<DaliliAppState>();
+    final tracked = [
+      for (final id in state.trackedProcedureIds)
+        ...procedures.where((procedure) => procedure.id == id),
+    ];
 
     return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 24),
       children: [
-        Text(
-          tr(context, 'homeServices'),
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w600),
+        ScreenHeading(
+          title: '${tr(context, 'homeGreeting')}, ${state.studentName.split(' ').first}',
+          subtitle: tr(context, 'tagline'),
         ),
-        const SizedBox(height: 8),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (var index = 0; index < procedures.length; index++) ...[
-                if (index > 0)
-                  Divider(height: 1, indent: 62, color: colors.outlineVariant),
-                _ServiceRow(
-                  procedure: procedures[index],
-                  onTap: onAsk == null
-                      ? null
-                      : () => onAsk!(tr(context, procedures[index].titleKey)),
-                ),
-              ],
-            ],
+        const SizedBox(height: 16),
+        _AskEntry(onTap: onAsk == null ? null : () => onAsk!('')),
+        if (tracked.isNotEmpty) ...[
+          SectionHeader(
+            title: tr(context, 'homeInProgress'),
+            actionLabel: tr(context, 'seeAll'),
+            onAction: onTracker,
           ),
+          _InProgressCard(procedure: tracked.first, onTap: onTracker),
+        ],
+        SectionHeader(title: tr(context, 'homeServices')),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // 2 columns on phones, 3 on wider screens.
+            final columns = constraints.maxWidth >= 520 ? 3 : 2;
+            const gap = 10.0;
+            final width = ((constraints.maxWidth - gap * (columns - 1)) / columns)
+                .clamp(0.0, double.infinity);
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final procedure in procedures)
+                  SizedBox(
+                    width: width,
+                    child: _ServiceTile(
+                      procedure: procedure,
+                      onTap: onAsk == null
+                          ? null
+                          : () => onAsk!(tr(context, procedure.titleKey)),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
-        const SizedBox(height: 20),
-        Text(
-          tr(context, 'homeOfficialNotices'),
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w600),
+        SectionHeader(
+          title: tr(context, 'homeOfficialNotices'),
+          actionLabel: tr(context, 'seeAll'),
+          onAction: onSources,
         ),
-        const SizedBox(height: 8),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               _NoticeRow(
-                icon: Icons.notifications_none_rounded,
+                icon: Icons.event_note_outlined,
                 title: tr(context, 'homeNoticeExams'),
                 source: tr(context, 'homeNoticeFaculty'),
                 color: colors.primary,
                 onTap: onSources,
               ),
-              Divider(height: 1, indent: 66, color: colors.outlineVariant),
+              const Divider(indent: 64),
               _NoticeRow(
                 icon: Icons.description_outlined,
                 title: tr(context, 'homeNoticeRegistration'),
@@ -65,9 +88,9 @@ class HomeScreen extends StatelessWidget {
                 color: colors.primary,
                 onTap: onSources,
               ),
-              Divider(height: 1, indent: 66, color: colors.outlineVariant),
+              const Divider(indent: 64),
               _NoticeRow(
-                icon: Icons.card_giftcard_rounded,
+                icon: Icons.account_balance_wallet_outlined,
                 title: tr(context, 'homeNoticeScholarship'),
                 source: tr(context, 'homeNoticeScholarshipSource'),
                 color: colors.tertiary,
@@ -81,8 +104,61 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({required this.procedure, this.onTap});
+/// Primary action of the app, shaped like a search field.
+class _AskEntry extends StatelessWidget {
+  const _AskEntry({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.primary,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 12, 16),
+          child: Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, color: colors.onPrimary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(context, 'askTitle'),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: colors.onPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(context, 'askHint'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.onPrimary.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              DirectionalIcon(Icons.arrow_forward_rounded, size: 22, color: colors.onPrimary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InProgressCard extends StatelessWidget {
+  const _InProgressCard({required this.procedure, this.onTap});
 
   final ProcedureSample procedure;
   final VoidCallback? onTap;
@@ -90,41 +166,95 @@ class _ServiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
+    final state = context.watch<DaliliAppState>();
+    final steps = procedure.stepKeys.length;
+    final done = state.completedCount(procedure.id, steps);
+    final days = procedure.daysLeft(state.semester);
+    final urgent = days <= 7;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
-          child: Row(
+          padding: const EdgeInsetsDirectional.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadiusDirectional.circular(10),
-                ),
-                child: Icon(procedure.icon, color: colors.primary, size: 20),
+              Row(
+                children: [
+                  IconBadge(icon: procedure.icon),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      tr(context, procedure.titleKey),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  Text(
+                    '$days ${tr(context, 'daysLeft')}',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: urgent ? colors.error : colors.onSurfaceVariant,
+                      fontWeight: urgent ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  tr(context, procedure.titleKey),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w500),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: steps == 0 ? 0 : done / steps,
+                  minHeight: 6,
                 ),
               ),
-              const SizedBox(width: 8),
-              const DirectionalIcon(Icons.chevron_right_rounded, size: 20),
+              const SizedBox(height: 6),
+              Text(
+                '$done/$steps ${tr(context, 'steps')}',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _ServiceTile extends StatelessWidget {
+  const _ServiceTile({required this.procedure, this.onTap});
+
+  final ProcedureSample procedure;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 96),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconBadge(icon: procedure.icon),
+              const SizedBox(height: 10),
+              Text(
+                tr(context, procedure.titleKey),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _NoticeRow extends StatelessWidget {
@@ -146,18 +276,10 @@ class _NoticeRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 12),
       child: Row(
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadiusDirectional.circular(10),
-            ),
-            child: Icon(icon, color: color, size: 19),
-          ),
+          IconBadge(icon: icon, color: color),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -170,7 +292,7 @@ class _NoticeRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(fontWeight: FontWeight.w500),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
                   source,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
