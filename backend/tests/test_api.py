@@ -179,3 +179,61 @@ def test_production_endpoint_rejects_missing_authentication():
 
     assert response.status_code == 401
     assert not repository.search_called
+
+
+class RefusingProvider(FakeProvider):
+    def stream_answer(self, question, language, evidence):
+        self.generated = True
+        yield "NOT_"
+        yield "FOUND"
+
+
+def _match(**overrides):
+    match = {
+        "title": "Guide",
+        "issuer": "UBMA",
+        "source_url": "https://univ-annaba.dz/guide.pdf",
+        "vector_similarity": 0.8,
+        "content": "Texte officiel.",
+    }
+    match.update(overrides)
+    return match
+
+
+def test_model_refusal_becomes_not_found_template():
+    app = create_app(
+        _settings(),
+        repository=FakeRepository(matches=[_match()]),
+        provider=RefusingProvider(),
+    )
+    with TestClient(app) as client:
+        response = client.post("/v1/ask", json={"question": "Météo ?", "language": "fr"})
+
+    assert '"found": false, "sources": []' in response.text
+    assert "Je n'ai pas trouvé" in response.text
+    assert '"template": "not_found"' in response.text
+    assert "NOT_FOUND" not in response.text
+
+
+def test_no_evidence_uses_localized_not_found_template():
+    app = create_app(_settings(), repository=FakeRepository(), provider=FakeProvider())
+    with TestClient(app) as client:
+        response = client.post("/v1/ask", json={"question": "سؤال", "language": "ar-DZ"})
+
+    assert "لم أجد جوابًا" in response.text
+
+
+def test_untrusted_source_is_labelled_and_warned():
+    app = create_app(
+        _settings(),
+        repository=FakeRepository(
+            matches=[_match(source_url="local:notice.pdf", trust_level="untrusted")]
+        ),
+        provider=FakeProvider(),
+    )
+    with TestClient(app) as client:
+        response = client.post("/v1/ask", json={"question": "Comment ?", "language": "fr"})
+
+    assert '"url": null, "trusted": false' in response.text
+    assert "pas encore été vérifiées" in response.text
+    assert '"template": "found"' in response.text

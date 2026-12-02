@@ -1,5 +1,6 @@
 import argparse
 import csv
+import functools
 import hashlib
 import json
 import math
@@ -58,6 +59,7 @@ class ReviewedDocument:
     valid_to: date | None
     source_type: str
     root_domain: str
+    trust_level: str = "trusted"
 
 
 @dataclass(frozen=True)
@@ -97,6 +99,7 @@ def load_reviewed_documents(
     manifest_path: Path,
     root: Path,
     registry_path: Path,
+    include_unverified: bool = False,
 ) -> tuple[list[ReviewedDocument], int]:
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     domains = registry["approved_domains"]
@@ -111,8 +114,13 @@ def load_reviewed_documents(
     approved_hashes = set()
     with manifest_path.open(newline="", encoding="utf-8") as source:
         for row_number, row in enumerate(csv.DictReader(source), start=2):
-            if (row.get("review_status") or "").strip().lower() != "approved":
+            status = (row.get("review_status") or "").strip().lower()
+            if status != "approved":
                 pending_count += 1
+                if include_unverified and status == "pending":
+                    unverified = _unverified_document(row, path_by_hash)
+                    if unverified is not None:
+                        approved.append(unverified)
                 continue
             file_id = (row.get("file_id") or "").strip().lower()
             path = path_by_hash.get(file_id)
@@ -153,7 +161,9 @@ def load_reviewed_documents(
                 or registered.get("institution_code")
                 or None
             )
-            if institution and institution != registered.get("institution_code"):
+            if institution == "national":
+                institution = None
+            elif institution and institution != registered.get("institution_code"):
                 raise ValueError(
                     f"Approved row {row_number} has an institution not allowed for its source."
                 )
@@ -182,6 +192,36 @@ def load_reviewed_documents(
     return approved, pending_count
 
 
+def _unverified_document(row: dict, path_by_hash: dict) -> ReviewedDocument | None:
+    """Index a not-yet-reviewed file as untrusted so RAG works before provenance review."""
+    file_id = (row.get("file_id") or "").strip().lower()
+    path = path_by_hash.get(file_id)
+    if path is None:
+        return None
+    text_chars = int(row.get("sample_text_chars") or 0)
+    arabic_chars = int(row.get("sample_arabic_chars") or 0)
+    language = (row.get("language") or "").strip()
+    if language not in LANGUAGES:
+        language = "ar" if text_chars and arabic_chars * 2 > text_chars else "fr"
+    document_type = (row.get("document_type") or "").strip()
+    return ReviewedDocument(
+        file_id=file_id,
+        path=path,
+        source_url=f"local:{path.name}",
+        title=(row.get("title") or "").strip() or path.stem.replace("_", " ")[:200],
+        issuer=(row.get("issuer") or "").strip() or "Unverified source",
+        institution_code=None,
+        language=language,
+        document_type=document_type if document_type in DOCUMENT_TYPES else "other",
+        publication_date=None,
+        valid_from=None,
+        valid_to=None,
+        source_type="other_official",
+        root_domain="unverified.local",
+        trust_level="untrusted",
+    )
+
+
 def _run(command: list[str], timeout: int = 120) -> str:
     try:
         result = subprocess.run(
@@ -198,12 +238,17 @@ def _run(command: list[str], timeout: int = 120) -> str:
     return result.stdout
 
 
+@functools.cache
+def _missing_ocr_languages() -> frozenset[str]:
+    available = set(_run(["tesseract", "--list-langs"]).splitlines()[1:])
+    return frozenset({"ara", "eng", "fra"} - available)
+
+
 def _ocr_page(path: Path, page_number: int) -> str:
     required_tools = ("pdftoppm", "tesseract")
     if any(shutil.which(tool) is None for tool in required_tools):
         raise RuntimeError("Scanned page needs pdftoppm and Tesseract OCR.")
-    available = set(_run(["tesseract", "--list-langs"]).splitlines()[1:])
-    missing = {"ara", "eng", "fra"} - available
+    missing = _missing_ocr_languages()
     if missing:
         raise RuntimeError(
             "Scanned Arabic/French page needs Tesseract language packs: "
@@ -233,6 +278,20 @@ def _ocr_page(path: Path, page_number: int) -> str:
         )
 
 
+_CJK = re.compile(r"[\u3000-\u9fff\uff00-\uffef]")
+
+
+def _needs_ocr(text: str) -> bool:
+    """Empty pages and broken embedded OCR (no word spacing, stray CJK glyphs)."""
+    stripped = text.strip()
+    if len(stripped) < 50:
+        return True
+    letters = sum(char.isalpha() for char in stripped)
+    spaces = stripped.count(" ")
+    cjk = len(_CJK.findall(stripped))
+    return cjk > 5 or (letters > 200 and spaces < letters / 25)
+
+
 def extract_pdf_pages(path: Path) -> tuple[list[TextPage], bool, int]:
     if shutil.which("pdfinfo") is None or shutil.which("pdftotext") is None:
         raise RuntimeError("Install poppler-utils (pdfinfo and pdftotext) first.")
@@ -249,13 +308,22 @@ def extract_pdf_pages(path: Path) -> tuple[list[TextPage], bool, int]:
 
     pages = []
     ocr_used = False
+    ocr_error: RuntimeError | None = None
     for page_number, text in enumerate(text_pages[:page_count], start=1):
-        if len(text.strip()) < 50:
-            text = _ocr_page(path, page_number)
-            ocr_used = True
+        if _needs_ocr(text):
+            try:
+                text = _ocr_page(path, page_number)
+                ocr_used = True
+            except RuntimeError as error:
+                ocr_error = error
+                # Keep a short real page; drop a garbled text layer rather than index noise.
+                if len(text.strip()) >= 50:
+                    text = ""
         if text.strip():
             pages.append(TextPage(page_number, text))
     if not pages:
+        if ocr_error is not None:
+            raise ocr_error
         raise RuntimeError("No readable text could be extracted from the PDF.")
     return pages, ocr_used, page_count
 
@@ -378,6 +446,33 @@ def _error_code(error: Exception) -> str:
     return "unexpected_ingestion_error"
 
 
+def _with_text_title(document: ReviewedDocument, pages: list[TextPage]) -> ReviewedDocument:
+    from dataclasses import replace
+
+    for line in pages[0].text.splitlines():
+        line = " ".join(line.split())
+        if sum(char.isalpha() for char in line) >= 12:
+            return replace(document, title=line[:160])
+    return document
+
+
+# shortcut: fixed free-tier pacing (~25k tokens/min); raise or remove on a paid Gemini tier.
+_TOKENS_PER_MINUTE = 25_000
+
+
+def _embed_with_retry(provider: GeminiProvider, texts: list[str]) -> list[list[float]]:
+    for attempt in range(6):
+        try:
+            return provider.embed_documents(texts)
+        except APIError as error:
+            if error.code not in (429, 500, 503) or attempt == 5:
+                raise
+            delay = min(60, 5 * 2**attempt)
+            print(f"Embedding rate-limited ({error.code}); retrying in {delay}s.", file=sys.stderr)
+            time.sleep(delay)
+    raise RuntimeError("unreachable")
+
+
 def _vector_literal(values: list[float]) -> str:
     return "[" + ",".join(str(float(value)) for value in values) + "]"
 
@@ -385,7 +480,7 @@ def _vector_literal(values: list[float]) -> str:
 def _index_document(
     connection: psycopg.Connection,
     document: ReviewedDocument,
-    storage: SupabaseStorage,
+    storage: SupabaseStorage | None,
     provider: GeminiProvider,
     settings: Settings,
 ) -> bool:
@@ -413,6 +508,8 @@ def _index_document(
         page_count = None
     else:
         raise ValueError("Only PDF and DOCX files can be indexed.")
+    if document.trust_level == "untrusted" and re.fullmatch(r"[0-9a-f]{8,}.*", document.title):
+        document = _with_text_title(document, pages)
     chunks = chunk_pages(pages)
     if not chunks:
         raise RuntimeError("Document produced no searchable chunks.")
@@ -420,13 +517,23 @@ def _index_document(
     embedding_inputs = [_embedding_text(document, chunk) for chunk in chunks]
     embeddings = []
     for start in range(0, len(embedding_inputs), 16):
-        embeddings.extend(provider.embed_documents(embedding_inputs[start : start + 16]))
-        time.sleep(0.1)
+        batch = embedding_inputs[start : start + 16]
+        started = time.monotonic()
+        embeddings.extend(_embed_with_retry(provider, batch))
+        # Rough token estimate (Arabic tokenizes densely): stay under the per-minute quota.
+        budget = sum(len(text) for text in batch) / 3 / _TOKENS_PER_MINUTE * 60
+        time.sleep(max(0.1, budget - (time.monotonic() - started)))
     if len(embeddings) != len(chunks):
         raise RuntimeError("Embedding count does not match the document chunks.")
 
-    storage_path = storage.upload(document.path, document.file_id)
-    host = urlsplit(document.source_url).hostname
+    if storage is not None:
+        storage_path = storage.upload(document.path, document.file_id)
+    else:
+        storage_path = f"local:{document.path.name}"
+    if document.trust_level == "untrusted":
+        host = document.root_domain
+    else:
+        host = urlsplit(document.source_url).hostname
     if host is None:
         raise ValueError("The reviewed source URL has no host.")
     base_url = f"https://{host}"
@@ -447,11 +554,11 @@ def _index_document(
           source_id, source_url, title, issuer, institution_code, language,
           document_type, file_hash, storage_path, publication_date, valid_from,
           valid_to, document_status, review_status, page_count, ocr_used,
-          extraction_model
+          extraction_model, trust_level
         )
         values (
           %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-          'active', 'approved', %s, %s, %s
+          'active', 'approved', %s, %s, %s, %s
         )
         on conflict (file_hash) do nothing
         returning id
@@ -472,6 +579,7 @@ def _index_document(
             page_count,
             ocr_used,
             "pdftotext+tesseract" if ocr_used else "pdftotext/docx-xml",
+            document.trust_level,
         ),
     ).fetchone()
     if inserted is None:
@@ -519,35 +627,36 @@ def run_ingestion(
     registry_path: Path,
     settings: Settings,
     dry_run: bool,
+    include_unverified: bool = False,
 ) -> int:
-    reviewed, pending = load_reviewed_documents(manifest_path, root, registry_path)
+    reviewed, pending = load_reviewed_documents(
+        manifest_path, root, registry_path, include_unverified
+    )
+    # Trusted documents first, so a daily embedding quota is spent on them first.
+    reviewed.sort(key=lambda document: document.trust_level != "trusted")
+    untrusted = sum(document.trust_level == "untrusted" for document in reviewed)
     print(
-        f"Review manifest: {len(reviewed)} approved, {pending} pending/rejected. "
-        "Source documents remain untouched."
+        f"Review manifest: {len(reviewed) - untrusted} trusted, {untrusted} untrusted, "
+        f"{pending} pending/rejected. Source documents remain untouched."
     )
     if dry_run or not reviewed:
         if not reviewed:
             print("No approved documents; no embedding, upload, or database changes made.")
         return 0
 
-    if (
-        not settings.database_dsn
-        or not settings.gemini_key
-        or settings.supabase_service_role_key is None
-        or not settings.supabase_url
-    ):
-        raise RuntimeError(
-            "Indexing needs DATABASE_URL, GEMINI_API_KEY, SUPABASE_URL, "
-            "and SUPABASE_SERVICE_ROLE_KEY in the backend environment."
-        )
+    if not settings.database_dsn or not settings.gemini_key:
+        raise RuntimeError("Indexing needs DATABASE_URL and GEMINI_API_KEY in the backend environment.")
 
     provider = GeminiProvider(settings)
-    storage = SupabaseStorage(
-        project_url=settings.supabase_url,
-        api_key=settings.supabase_service_role_key.get_secret_value(),
-        bucket=settings.supabase_storage_bucket,
-        storage_url=settings.supabase_storage_url,
-    )
+    # Without Supabase (local development) originals stay on disk and are not uploaded.
+    storage = None
+    if settings.supabase_service_role_key is not None and settings.supabase_url:
+        storage = SupabaseStorage(
+            project_url=settings.supabase_url,
+            api_key=settings.supabase_service_role_key.get_secret_value(),
+            bucket=settings.supabase_storage_bucket,
+            storage_url=settings.supabase_storage_url,
+        )
     indexed = 0
     failed = 0
     try:
@@ -619,6 +728,11 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path("knowledge_base/.downloads"))
     parser.add_argument("--registry", type=Path, default=Path("scripts/source_registry.json"))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--include-unverified",
+        action="store_true",
+        help="Also index pending files as untrusted (development).",
+    )
     args = parser.parse_args()
     try:
         return run_ingestion(
@@ -627,6 +741,7 @@ def main() -> int:
             args.registry,
             Settings(),
             args.dry_run,
+            args.include_unverified,
         )
     except (
         OSError,

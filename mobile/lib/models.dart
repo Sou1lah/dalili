@@ -7,6 +7,7 @@ class SourceRef {
     this.url,
     this.articleRef,
     this.sectionRef,
+    this.trusted = true,
   });
 
   final String file;
@@ -16,6 +17,9 @@ class SourceRef {
   final String? url;
   final String? articleRef;
   final String? sectionRef;
+
+  /// False when the document's official origin has not been verified yet.
+  final bool trusted;
 
   factory SourceRef.fromApi(Map item) {
     final title = item['title'];
@@ -38,6 +42,7 @@ class SourceRef {
       sectionRef: item['section_ref'] is String
           ? item['section_ref'] as String
           : null,
+      trusted: item['trusted'] != false,
     );
   }
 

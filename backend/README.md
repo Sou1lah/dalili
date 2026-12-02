@@ -6,6 +6,60 @@ service credentials belong only in the backend environment, never in the app.
 Each question and only the retrieved excerpts are sent to Google AI; the full
 corpus is not sent.
 
+## Quick local setup (no Supabase)
+
+Runs the whole RAG pipeline on your machine: Postgres + pgvector in Docker,
+Gemini for embeddings and answers, PDFs read from disk.
+
+```sh
+# 1. Database (data persists in the dalili-pgdata volume)
+docker run -d --name dalili-pg -e POSTGRES_USER=dalili -e POSTGRES_PASSWORD=dalili \
+  -e POSTGRES_DB=dalili -p 127.0.0.1:54329:5432 -v dalili-pgdata:/var/lib/postgresql/data \
+  pgvector/pgvector:pg17
+export PGPASSWORD=dalili
+for f in ../supabase/local/supabase_shim.sql ../supabase/migrations/*.sql; do
+  psql -h 127.0.0.1 -p 54329 -U dalili -d dalili -v ON_ERROR_STOP=1 -f "$f"
+done
+
+# 2. backend/.env
+#   APP_ENV=development
+#   ALLOW_UNAUTHENTICATED_LOCAL=true
+#   GEMINI_API_KEY=...
+#   DATABASE_URL=postgresql://dalili:dalili@127.0.0.1:54329/dalili
+
+# 3. OCR for scanned and badly extracted pages (Fedora)
+sudo dnf install tesseract-langpack-ara tesseract-langpack-fra
+
+# 4. Index: approved rows are trusted, pending rows are indexed as untrusted
+uv run python -m app.ingestion --include-unverified \
+  --manifest ../knowledge_base/corpus_audit.csv \
+  --root ../knowledge_base/.downloads --registry ../scripts/source_registry.json
+
+# 5. Serve
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Re-running ingestion skips files already indexed, so it can be stopped and
+resumed. Embedding calls are paced for the Gemini free tier (about 25k tokens per
+minute), so a full corpus takes hours there; a paid tier is much faster.
+
+### Trust levels
+
+- **trusted**: `review_status=approved` with a verified official URL. Ranked first.
+- **untrusted**: still `pending`; indexed with a `local:` URL and the file's first
+  text line as title. The API returns `"trusted": false` and the answer carries
+  a warning. Fill in `source_url`, `title` and set `approved` in the audit CSV to
+  promote a file.
+
+### Answer templates (`app/templates.py`)
+
+- **Found**: the model fills a fixed layout (short answer, numbered steps,
+  documents to bring) and cites `[S1]`. The server appends the "check with the
+  administration" note and, if any source is untrusted, the unverified warning.
+- **Not found**: when retrieval is below `MIN_RETRIEVAL_SIMILARITY` or the model
+  answers `NOT_FOUND`, the server sends a fixed localized refusal with next steps.
+  No model text reaches the student in that case.
+
 ## Local API
 
 ```sh

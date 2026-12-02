@@ -397,6 +397,12 @@ class _AssistantContent extends StatelessWidget {
       );
     }
 
+    if (!message.found &&
+        !message.isStreaming &&
+        message.response.value.isNotEmpty) {
+      // Server-side "not found" template, already localized.
+      return AnswerText(message.response.value);
+    }
     if (!message.found && !message.isStreaming) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +443,7 @@ class _AssistantContent extends StatelessWidget {
                 ],
               );
             }
-            return Text(response);
+            return AnswerText(response);
           },
         ),
         if (message.sources.isNotEmpty) ...[
@@ -454,9 +460,6 @@ class _AssistantContent extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: 4),
-        if (!message.isStreaming && message.response.value.isNotEmpty)
-          const VerificationNote(),
       ],
     );
   }

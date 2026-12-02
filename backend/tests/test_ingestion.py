@@ -147,3 +147,15 @@ def test_corpus_audit_preserves_unchanged_review_metadata(tmp_path, monkeypatch)
     assert refreshed["review_status"] == "approved"
     assert refreshed["provenance"] == "verified"
     assert refreshed["source_url"] == "https://univ-annaba.dz/guide.docx"
+
+
+def test_garbled_text_layer_is_sent_to_ocr():
+    from app.ingestion import _needs_ocr
+
+    assert _needs_ocr("")
+    assert _needs_ocr("objectifdumemoiredemasterestdedevelopperchezlecandidat" * 6)
+    assert _needs_ocr("Art・3；Les themes des memoires 面 doivent 柄 etre definis pour 日 repondre 江 aux 　 objectifs" * 2)
+    assert not _needs_ocr(
+        "Article 3 : Les thèmes des mémoires de master doivent être définis pour répondre "
+        "aux objectifs pédagogiques de la formation et aux objectifs de recherche." * 2
+    )

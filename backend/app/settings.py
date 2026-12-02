@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     supabase_storage_url: str | None = None
     supabase_storage_bucket: str = "university-documents"
     default_institution: str = "UBMA"
-    min_retrieval_similarity: float = 0.42
+    # Tuned for gemini-embedding-001: off-topic questions score about 0.60.
+    min_retrieval_similarity: float = 0.64
     max_requests_per_minute: int = 8
     max_requests_per_day: int = 80
 
