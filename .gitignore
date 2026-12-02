@@ -6,3 +6,6 @@
 .copilot-temporary-working-directory
 /Dalili.apk
 /dist/
+
+# Local corpus binaries (large, not committed)
+knowledge_base/.downloads/

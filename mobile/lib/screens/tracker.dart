@@ -11,28 +11,120 @@ class TrackerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DaliliAppState>();
+    final tracked = trackedProcedureCatalog
+        .where((procedure) => state.trackedProcedureIds.contains(procedure.id))
+        .toList(growable: false);
+    final available = trackedProcedureCatalog
+        .where((procedure) => !state.trackedProcedureIds.contains(procedure.id))
+        .toList(growable: false);
+    final trackedHappenings = happenings
+        .where((item) => state.trackedHappeningIds.contains(item.id))
+        .toList(growable: false);
+
+    final totalSteps = tracked.fold<int>(
+      0,
+      (total, procedure) => total + procedure.stepKeys.length,
+    );
+    final completedSteps = tracked.fold<int>(
+      0,
+      (total, procedure) =>
+          total + state.completedCount(procedure.id, procedure.stepKeys.length),
+    );
+    final progress = totalSteps == 0 ? 0 : completedSteps / totalSteps;
+    final colors = Theme.of(context).colorScheme;
+
     return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
       children: [
         ScreenHeading(
-          title: tr(context, 'trackerTitle'),
-          subtitle: tr(context, 'trackerSubtitle'),
+          title: tr(context, 'procedures'),
+          subtitle:
+              '${tr(context, 'trackerSubtitle')}: ${(progress * 100).round()}%',
         ),
-        const SizedBox(height: 16),
-        const SampleNotice(),
-        const SizedBox(height: 12),
-        for (final procedure in procedures)
-          _ProcedureProgressCard(procedure: procedure, state: state),
+        if (available.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var index = 0; index < available.length; index++) ...[
+                  if (index > 0) const SizedBox(width: 8),
+                  ActionChip(
+                    label: Text('+ ${tr(context, available[index].titleKey)}'),
+                    onPressed: () =>
+                        state.setProcedureTracked(available[index].id, true),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (tracked.isEmpty && trackedHappenings.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 28),
+            child: Text(
+              tr(context, 'trackerEmpty'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ),
+        for (final procedure in tracked)
+          _ProcedureCard(
+            procedure: procedure,
+            state: state,
+            onRemove: () => _removeProcedure(context, state, procedure.id),
+          ),
+        for (final item in trackedHappenings)
+          _HappeningTrackerCard(
+            item: item,
+            onRemove: () => _removeHappening(context, state, item.id),
+          ),
       ],
     );
   }
+
+  void _removeProcedure(BuildContext context, DaliliAppState state, String id) {
+    state.setProcedureTracked(id, false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(tr(context, 'removedFromTracker')),
+          action: SnackBarAction(
+            label: tr(context, 'undo'),
+            onPressed: () => state.setProcedureTracked(id, true),
+          ),
+        ),
+      );
+  }
+
+  void _removeHappening(BuildContext context, DaliliAppState state, String id) {
+    state.setHappeningTracked(id, false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(tr(context, 'removedFromTracker')),
+          action: SnackBarAction(
+            label: tr(context, 'undo'),
+            onPressed: () => state.setHappeningTracked(id, true),
+          ),
+        ),
+      );
+  }
 }
 
-class _ProcedureProgressCard extends StatelessWidget {
-  const _ProcedureProgressCard({required this.procedure, required this.state});
+class _ProcedureCard extends StatelessWidget {
+  const _ProcedureCard({
+    required this.procedure,
+    required this.state,
+    required this.onRemove,
+  });
 
   final ProcedureSample procedure;
   final DaliliAppState state;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -40,59 +132,130 @@ class _ProcedureProgressCard extends StatelessWidget {
     final completed = state.completedCount(procedure.id, steps.length);
     final progress = completed / steps.length;
     final colors = Theme.of(context).colorScheme;
+    final missingDocuments = procedure.requiredDocumentIds
+        .where((id) => !state.readyDocumentIds.contains(id))
+        .length;
 
     return Card(
-      margin: const EdgeInsetsDirectional.only(bottom: 12),
+      margin: const EdgeInsetsDirectional.only(top: 12),
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(15),
+        padding: const EdgeInsetsDirectional.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    tr(context, procedure.titleKey),
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadiusDirectional.circular(10),
                   ),
+                  child: Icon(procedure.icon, color: colors.primary, size: 19),
                 ),
-                Text('${(progress * 100).round()}% ${tr(context, 'ready')}'),
-              ],
-            ),
-            const SizedBox(height: 10),
-            LinearProgressIndicator(value: progress, minHeight: 6),
-            const SizedBox(height: 8),
-            for (var index = 0; index < steps.length; index++)
-              InkWell(
-                onTap: () => state.setStepComplete(
-                  procedure.id,
-                  index,
-                  !state.isStepComplete(procedure.id, index),
-                ),
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: 5),
-                  child: Row(
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Checkbox(
-                        value: state.isStepComplete(procedure.id, index),
-                        onChanged: (value) => state.setStepComplete(
-                          procedure.id,
-                          index,
-                          value ?? false,
-                        ),
+                      Text(
+                        tr(context, procedure.titleKey),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
-                      Expanded(
-                        child: Text(
-                          tr(context, steps[index]),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tr(context, procedure.whereKey),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
                   ),
                 ),
+                IconButton(
+                  tooltip: tr(context, 'removeFromTracker'),
+                  onPressed: onRemove,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _TrackerTag(
+                  label:
+                      '${procedure.daysLeft(state.semester)} '
+                      '${tr(context, 'daysLeft')}',
+                  tone: procedure.daysLeft(state.semester) <= 7
+                      ? colors.error
+                      : colors.primary,
+                ),
+                _TrackerTag(
+                  label: completed == steps.length
+                      ? tr(context, 'complete')
+                      : '$completed/${steps.length} ${tr(context, 'steps')}',
+                  tone: completed == steps.length
+                      ? colors.tertiary
+                      : colors.onSurfaceVariant,
+                ),
+                if (procedure.requiredDocumentIds.isNotEmpty)
+                  _TrackerTag(
+                    label: missingDocuments == 0
+                        ? tr(context, 'documentsReady')
+                        : '$missingDocuments ${tr(context, 'missingDocuments')}',
+                    tone: missingDocuments == 0
+                        ? colors.tertiary
+                        : colors.error,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: progress,
+              minHeight: 5,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            if (procedure.requiredDocumentIds.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                tr(context, 'requiredDocuments'),
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final documentId in procedure.requiredDocumentIds)
+                    _TrackerTag(
+                      label:
+                          '${state.readyDocumentIds.contains(documentId) ? '✓' : '×'} '
+                          '${tr(context, _documentTitleKey(documentId))}',
+                      tone: state.readyDocumentIds.contains(documentId)
+                          ? colors.tertiary
+                          : colors.error,
+                    ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 6),
+            for (var index = 0; index < steps.length; index++)
+              CheckboxListTile(
+                value: state.isStepComplete(procedure.id, index),
+                onChanged: (value) =>
+                    state.setStepComplete(procedure.id, index, value ?? false),
+                title: Text(
+                  tr(context, steps[index]),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                dense: true,
+                visualDensity: VisualDensity.compact,
               ),
           ],
         ),
@@ -100,3 +263,73 @@ class _ProcedureProgressCard extends StatelessWidget {
     );
   }
 }
+
+class _HappeningTrackerCard extends StatelessWidget {
+  const _HappeningTrackerCard({required this.item, required this.onRemove});
+
+  final HappeningSample item;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsetsDirectional.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr(context, item.titleKey),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${tr(context, item.kindKey)} · ${item.daysLeft} '
+                    '${tr(context, 'daysLeft')}',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: tr(context, 'removeFromTracker'),
+              onPressed: onRemove,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TrackerTag extends StatelessWidget {
+  const _TrackerTag({required this.label, required this.tone});
+
+  final String label;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.symmetric(horizontal: 7, vertical: 3),
+    decoration: BoxDecoration(
+      border: Border.all(color: tone),
+      borderRadius: BorderRadius.circular(4),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: tone, fontWeight: FontWeight.w500),
+    ),
+  );
+}
+
+String _documentTitleKey(String id) =>
+    'document${id[0].toUpperCase()}${id.substring(1)}';

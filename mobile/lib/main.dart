@@ -1,5 +1,3 @@
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -30,10 +28,7 @@ class DaliliApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       locale: Locale(state.languageCode),
       supportedLocales: const [Locale('fr'), Locale('ar'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => Directionality(
         textDirection: textDirection,
         child: child ?? const SizedBox.shrink(),
