@@ -74,6 +74,14 @@ if [[ "$(adb -s "$DEVICE" shell getprop sys.boot_completed 2>/dev/null | tr -d '
   exit 1
 fi
 
+# Gradle needs JDK 17+; prefer an installed one over an older default java.
+if [[ -z "${JAVA_HOME:-}" ]]; then
+  for candidate in /usr/lib/jvm/java-21-temurin-jdk /usr/lib/jvm/java-21-openjdk "$HOME"/.jdks/jbr-17*; do
+    if [[ -x "$candidate/bin/javac" ]]; then export JAVA_HOME="$candidate"; break; fi
+  done
+fi
+
+echo "Building from: $ROOT_DIR ($(git -C "$ROOT_DIR" branch --show-current 2>/dev/null || echo 'no git'))"
 cd "$ROOT_DIR/mobile"
 flutter pub get
 exec flutter run -d "$DEVICE"
