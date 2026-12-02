@@ -201,6 +201,7 @@ const Map<String, String> fr = {
       'La sélection de fichiers n’est pas disponible dans cette version.',
   'sourceChipEmpty': 'Aucune référence disponible',
   'unverifiedSource': 'Source non vérifiée',
+  'unverifiedSources': 'sources non vérifiées',
   'answerSources': 'Sources',
 };
 
@@ -402,6 +403,7 @@ const Map<String, String> ar = {
   'unknownUpload': 'اختيار الملفات غير متاح في هذه النسخة.',
   'sourceChipEmpty': 'لا توجد مراجع متاحة',
   'unverifiedSource': 'مصدر غير موثّق',
+  'unverifiedSources': 'مصادر غير موثّقة',
   'answerSources': 'المصادر',
 };
 
@@ -605,6 +607,7 @@ const Map<String, String> en = {
   'unknownUpload': 'File selection is not available in this version.',
   'sourceChipEmpty': 'No reference available',
   'unverifiedSource': 'Unverified source',
+  'unverifiedSources': 'unverified sources',
   'answerSources': 'Sources',
 };
 

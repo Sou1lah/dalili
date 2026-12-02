@@ -455,7 +455,9 @@ class SourceList extends StatelessWidget {
           subtitle: unverified == 0
               ? null
               : Text(
-                  '$unverified ${tr(context, 'unverifiedSource').toLowerCase()}',
+                  unverified == 1
+                      ? '1 ${tr(context, 'unverifiedSource').toLowerCase()}'
+                      : '$unverified ${tr(context, 'unverifiedSources')}',
                   style: Theme.of(context).textTheme.labelSmall
                       ?.copyWith(color: colors.error),
                 ),
