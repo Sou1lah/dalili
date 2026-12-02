@@ -237,3 +237,25 @@ def test_untrusted_source_is_labelled_and_warned():
     assert '"url": null, "trusted": false' in response.text
     assert "pas encore été vérifiées" in response.text
     assert '"template": "found"' in response.text
+
+
+def test_personal_data_is_not_sent_to_the_model():
+    from app.main import scrub_personal_data
+
+    scrubbed = scrub_personal_data(
+        "Mon matricule 202431012345, mail ali.b@univ-annaba.dz, tel +213 555 12 34 56, arrêté 711"
+    )
+    assert "202431012345" not in scrubbed
+    assert "univ-annaba.dz" not in scrubbed
+    assert "555" not in scrubbed
+    assert "711" in scrubbed
+
+
+def test_invalid_institution_is_rejected():
+    app = create_app(_settings(), repository=FakeRepository(), provider=FakeProvider())
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/ask",
+            json={"question": "Comment ?", "language": "fr", "institution": "x'; drop"},
+        )
+    assert response.status_code == 422
