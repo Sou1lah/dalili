@@ -255,16 +255,75 @@ class ProcedureTile extends StatelessWidget {
 }
 
 class DirectionalIcon extends StatelessWidget {
-  const DirectionalIcon(this.icon, {this.size = 22, super.key});
+  const DirectionalIcon(this.icon, {this.size = 22, this.color, super.key});
 
   final IconData icon;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Transform.flip(
     flipX: Directionality.of(context) == TextDirection.rtl,
-    child: Icon(icon, size: size),
+    child: Icon(icon, size: size, color: color),
   );
+}
+
+/// Section title with an optional trailing action, used on every tab.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+    super.key,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(top: 22, bottom: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton(onPressed: onAction, child: Text(actionLabel!)),
+      ],
+    ),
+  );
+}
+
+/// Tinted rounded square holding an icon.
+class IconBadge extends StatelessWidget {
+  const IconBadge({required this.icon, this.color, this.size = 38, super.key});
+
+  final IconData icon;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = color ?? Theme.of(context).colorScheme.primary;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(icon, color: tint, size: size * 0.53),
+    );
+  }
 }
 
 /// Renders a templated server answer: `**bold**` spans, and `> ` lines as a

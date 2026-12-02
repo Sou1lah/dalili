@@ -244,6 +244,7 @@ class _AskWelcome extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 Wrap(
+                  alignment: WrapAlignment.center,
                   spacing: 10,
                   runSpacing: 10,
                   children: [
@@ -266,7 +267,7 @@ class _AskWelcome extends StatelessWidget {
                       ),
                     ])
                       SizedBox(
-                        width: (constraints.maxWidth - 50) / 2,
+                        width: ((constraints.maxWidth - 50) / 2).clamp(0.0, 280.0),
                         child: OutlinedButton(
                           onPressed: () => onSuggestion(suggestion.title),
                           style: OutlinedButton.styleFrom(
@@ -342,7 +343,7 @@ class _MessageBubble extends StatelessWidget {
       alignment: alignment,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.86,
+          maxWidth: (MediaQuery.sizeOf(context).width * 0.86).clamp(0.0, 600.0),
         ),
         margin: const EdgeInsetsDirectional.only(bottom: 10),
         padding: const EdgeInsetsDirectional.all(14),

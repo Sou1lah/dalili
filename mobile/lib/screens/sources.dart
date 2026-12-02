@@ -120,33 +120,25 @@ class _SourcesScreenState extends State<SourcesScreen> {
       children: [
         ScreenHeading(title: tr(context, 'sourceTitle')),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (index, view) in _DiscoverView.values.indexed)
-              ChoiceChip(
-                label: Text(
-                  tr(
-                    context,
-                    index == 0 ? 'discoverHappening' : 'discoverOfficialPdfs',
-                  ),
-                ),
-                selected: _view == view,
-                showCheckmark: false,
-                shape: const StadiumBorder(),
-                selectedColor: colors.primary,
-                labelStyle: TextStyle(
-                  color: _view == view
-                      ? colors.onPrimary
-                      : colors.onSurfaceVariant,
-                ),
-                side: BorderSide(color: colors.outlineVariant),
-                onSelected: (_) => setState(() => _view = view),
-              ),
+        SegmentedButton<_DiscoverView>(
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          segments: [
+            ButtonSegment(
+              value: _DiscoverView.happening,
+              icon: const Icon(Icons.event_outlined, size: 18),
+              label: Text(tr(context, 'discoverHappening')),
+            ),
+            ButtonSegment(
+              value: _DiscoverView.officialPdfs,
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: Text(tr(context, 'discoverOfficialPdfs')),
+            ),
           ],
+          selected: {_view},
+          onSelectionChanged: (selection) => setState(() => _view = selection.first),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         if (_view == _DiscoverView.happening)
           for (final item in happenings)
             _HappeningCard(
@@ -250,9 +242,6 @@ class _HappeningCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final state = context.watch<DaliliAppState>();
-    final missingDocuments = item.requiredDocuments
-        .where((id) => !state.readyDocumentIds.contains(id))
-        .length;
 
     return Card(
       margin: const EdgeInsetsDirectional.only(bottom: 10),
@@ -261,39 +250,52 @@ class _HappeningCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _OutlineTag(label: tr(context, item.kindKey)),
-                _OutlineTag(
-                  label: '${item.daysLeft} ${tr(context, 'daysLeft')}',
-                  tone: item.daysLeft <= 7
-                      ? colors.error
-                      : colors.onSurfaceVariant,
+                IconBadge(
+                  icon: item.kindKey == 'event'
+                      ? Icons.event_outlined
+                      : Icons.workspace_premium_outlined,
                 ),
-                if (item.requiredDocuments.isNotEmpty)
-                  _OutlineTag(
-                    label: missingDocuments == 0
-                        ? tr(context, 'documentsReady')
-                        : '$missingDocuments ${tr(context, 'missingDocuments')}',
-                    tone: missingDocuments == 0
-                        ? colors.tertiary
-                        : colors.error,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(context, item.titleKey),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: '${tr(context, item.kindKey)} · '),
+                            TextSpan(
+                              text: '${item.daysLeft} ${tr(context, 'daysLeft')}',
+                              style: item.daysLeft <= 7
+                                  ? TextStyle(
+                                      color: colors.error,
+                                      fontWeight: FontWeight.w600,
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
                   ),
+                ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              tr(context, item.titleKey),
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             Text(
               tr(context, item.descriptionKey),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colors.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (item.requiredDocuments.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -318,24 +320,28 @@ class _HappeningCard extends StatelessWidget {
                 ],
               ),
             ],
-            const SizedBox(height: 10),
-            Row(
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 6,
+              runSpacing: 4,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => onTrack(!isTracked),
-                    child: Text(
-                      tr(context, isTracked ? 'inTracker' : 'addToTracker'),
-                    ),
-                  ),
+                TextButton.icon(
+                  onPressed: onAsk,
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                  label: Text(tr(context, 'askAboutThis')),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilledButton.tonal(
-                    onPressed: onAsk,
-                    child: Text(tr(context, 'askAboutThis')),
-                  ),
-                ),
+                isTracked
+                    ? FilledButton.tonalIcon(
+                        onPressed: () => onTrack(false),
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: Text(tr(context, 'inTracker')),
+                      )
+                    : FilledButton.icon(
+                        onPressed: () => onTrack(true),
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: Text(tr(context, 'addToTracker')),
+                      ),
               ],
             ),
           ],
@@ -369,6 +375,8 @@ class _DocumentCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const IconBadge(icon: Icons.picture_as_pdf_outlined),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     tr(context, document.titleKey),

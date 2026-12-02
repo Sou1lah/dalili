@@ -36,27 +36,13 @@ class TrackerScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 24),
       children: [
-        ScreenHeading(
-          title: tr(context, 'procedures'),
-          subtitle:
-              '${tr(context, 'trackerSubtitle')}: ${(progress * 100).round()}%',
-        ),
-        if (available.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (var index = 0; index < available.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 8),
-                  ActionChip(
-                    label: Text('+ ${tr(context, available[index].titleKey)}'),
-                    onPressed: () =>
-                        state.setProcedureTracked(available[index].id, true),
-                  ),
-                ],
-              ],
-            ),
+        ScreenHeading(title: tr(context, 'tracker')),
+        if (tracked.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _ProgressSummary(
+            progress: progress.toDouble(),
+            completedSteps: completedSteps,
+            totalSteps: totalSteps,
           ),
         ],
         if (tracked.isEmpty && trackedHappenings.isEmpty)
@@ -69,17 +55,35 @@ class TrackerScreen extends StatelessWidget {
                   ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ),
+        if (tracked.isNotEmpty) SectionHeader(title: tr(context, 'procedures')),
         for (final procedure in tracked)
           _ProcedureCard(
             procedure: procedure,
             state: state,
             onRemove: () => _removeProcedure(context, state, procedure.id),
           ),
+        if (trackedHappenings.isNotEmpty)
+          SectionHeader(title: tr(context, 'discoverHappening')),
         for (final item in trackedHappenings)
           _HappeningTrackerCard(
             item: item,
             onRemove: () => _removeHappening(context, state, item.id),
           ),
+        if (available.isNotEmpty) ...[
+          SectionHeader(title: tr(context, 'addToTracker')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final procedure in available)
+                ActionChip(
+                  avatar: Icon(procedure.icon, size: 18),
+                  label: Text(tr(context, procedure.titleKey)),
+                  onPressed: () => state.setProcedureTracked(procedure.id, true),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -112,6 +116,75 @@ class TrackerScreen extends StatelessWidget {
           ),
         ),
       );
+  }
+}
+
+class _ProgressSummary extends StatelessWidget {
+  const _ProgressSummary({
+    required this.progress,
+    required this.completedSteps,
+    required this.totalSteps,
+  });
+
+  final double progress;
+  final int completedSteps;
+  final int totalSteps;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      color: colors.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(16),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 56,
+              height: 56,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox.expand(
+                    child: CircularProgressIndicator(
+                      value: progress,
+                      strokeWidth: 6,
+                      backgroundColor: colors.surface,
+                    ),
+                  ),
+                  Text(
+                    '${(progress * 100).round()}%',
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${tr(context, 'trackerSubtitle')}: ${(progress * 100).round()}%',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$completedSteps/$totalSteps ${tr(context, 'steps')}',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onPrimaryContainer),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

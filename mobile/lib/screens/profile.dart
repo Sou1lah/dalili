@@ -229,19 +229,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          SectionHeader(title: tr(context, 'profileSettings')),
           Card(
             child: Padding(
-              padding: const EdgeInsetsDirectional.all(12),
+              padding: const EdgeInsetsDirectional.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr(context, 'profileSettings'),
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 14),
                   _SettingLabel(label: tr(context, 'language')),
                   const SizedBox(height: 8),
                   _SettingSegments<String>(
@@ -282,27 +276,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          SectionHeader(title: tr(context, 'profileAboutTitle')),
           Card(
             child: Padding(
-              padding: const EdgeInsetsDirectional.all(12),
+              padding: const EdgeInsetsDirectional.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr(context, 'profileAboutTitle'),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   Text(tr(context, 'profileAboutBody')),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           OutlinedButton(
             onPressed: () => _confirmReset(context, state),
             child: Text(tr(context, 'resetDemo')),
