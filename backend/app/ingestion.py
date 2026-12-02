@@ -461,15 +461,22 @@ _TOKENS_PER_MINUTE = 25_000
 
 
 def _embed_with_retry(provider: GeminiProvider, texts: list[str]) -> list[list[float]]:
-    for attempt in range(6):
+    for attempt in range(8):
         try:
             return provider.embed_documents(texts)
         except APIError as error:
-            if error.code not in (429, 500, 503) or attempt == 5:
+            if error.code not in (429, 500, 503) or attempt == 7:
                 raise
-            delay = min(60, 5 * 2**attempt)
-            print(f"Embedding rate-limited ({error.code}); retrying in {delay}s.", file=sys.stderr)
-            time.sleep(delay)
+            reason = f"rate-limited ({error.code})"
+        except Exception as error:
+            # Network drops (DNS, connection reset) surface as the HTTP client's own
+            # exception types; wait them out instead of stopping the whole run.
+            if not type(error).__module__.startswith(("httpx", "httpcore", "ssl", "socket")) or attempt == 7:
+                raise
+            reason = f"network error ({type(error).__name__})"
+        delay = min(120, 5 * 2**attempt)
+        print(f"Embedding {reason}; retrying in {delay}s.", file=sys.stderr)
+        time.sleep(delay)
     raise RuntimeError("unreachable")
 
 
