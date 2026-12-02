@@ -84,7 +84,10 @@ class SourceChip extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final article = source.articleRef;
     final meta = [
-      if (article != null) 'Art. $article' else if (source.sectionRef != null) source.sectionRef!,
+      if (article != null)
+        'Art. $article'
+      else if (source.sectionRef != null)
+        source.sectionRef!,
       if (source.page != null)
         '${tr(context, 'pageShort')} ${source.page}'
             '${source.pageEnd != null && source.pageEnd != source.page ? '–${source.pageEnd}' : ''}',
@@ -95,7 +98,10 @@ class SourceChip extends StatelessWidget {
           ? null
           : () => unawaited(_openSource(context, source.url!)),
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(vertical: 6, horizontal: 4),
+        padding: const EdgeInsetsDirectional.symmetric(
+          vertical: 6,
+          horizontal: 4,
+        ),
         child: Row(
           children: [
             Container(
@@ -123,7 +129,9 @@ class SourceChip extends StatelessWidget {
                     source.file,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: text.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   Text.rich(
                     TextSpan(
@@ -131,20 +139,30 @@ class SourceChip extends StatelessWidget {
                         TextSpan(text: meta),
                         if (!source.trusted)
                           TextSpan(
-                            text: '${meta.isEmpty ? '' : ' · '}${tr(context, 'unverifiedSource')}',
-                            style: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
+                            text:
+                                '${meta.isEmpty ? '' : ' · '}${tr(context, 'unverifiedSource')}',
+                            style: TextStyle(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                       ],
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+                    style: text.labelSmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
             ),
             if (source.url != null)
-              Icon(Icons.open_in_new_rounded, size: 16, color: colors.onSurfaceVariant),
+              Icon(
+                Icons.open_in_new_rounded,
+                size: 16,
+                color: colors.onSurfaceVariant,
+              ),
           ],
         ),
       ),
@@ -359,7 +377,10 @@ class AnswerText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = text.trimRight().split('\n');
-    final body = lines.where((line) => !line.startsWith('> ')).join('\n').trim();
+    final body = lines
+        .where((line) => !line.startsWith('> '))
+        .join('\n')
+        .trim();
     final notes = [
       for (final line in lines)
         if (line.startsWith('> ')) line.substring(2),
@@ -380,14 +401,17 @@ class AnswerText extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.fact_check_outlined, size: 19, color: colors.primary),
+                Icon(
+                  Icons.fact_check_outlined,
+                  size: 19,
+                  color: colors.primary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     notes.join('\n'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ),
               ],
@@ -409,28 +433,37 @@ class SourceList extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final unverified = sources.where((source) => !source.trusted).length;
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: EdgeInsets.zero,
-        dense: true,
-        visualDensity: VisualDensity.compact,
-        leading: Icon(Icons.menu_book_outlined, size: 18, color: colors.primary),
-        title: Text(
-          '${tr(context, 'answerSources')} (${sources.length})',
-          style: Theme.of(context).textTheme.labelLarge,
+    // Own Material so the tile's ink is not hidden by the coloured answer bubble.
+    return Material(
+      type: MaterialType.transparency,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          dense: true,
+          visualDensity: VisualDensity.compact,
+          leading: Icon(
+            Icons.menu_book_outlined,
+            size: 18,
+            color: colors.primary,
+          ),
+          title: Text(
+            '${tr(context, 'answerSources')} (${sources.length})',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          subtitle: unverified == 0
+              ? null
+              : Text(
+                  '$unverified ${tr(context, 'unverifiedSource').toLowerCase()}',
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: colors.error),
+                ),
+          children: [
+            for (var index = 0; index < sources.length; index++)
+              SourceChip(source: sources[index], citationIndex: index + 1),
+          ],
         ),
-        subtitle: unverified == 0
-            ? null
-            : Text(
-                '$unverified ${tr(context, 'unverifiedSource').toLowerCase()}',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.error),
-              ),
-        children: [
-          for (var index = 0; index < sources.length; index++)
-            SourceChip(source: sources[index], citationIndex: index + 1),
-        ],
       ),
     );
   }
