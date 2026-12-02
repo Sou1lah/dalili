@@ -259,3 +259,24 @@ def test_invalid_institution_is_rejected():
             json={"question": "Comment ?", "language": "fr", "institution": "x'; drop"},
         )
     assert response.status_code == 422
+
+
+class RecordingRepository(FakeRepository):
+    def consume_quota(self, actor_id, minute_limit, daily_limit):
+        self.actor_id = actor_id
+        return True
+
+
+def test_forwarded_client_ip_is_used_only_when_trusted():
+    for trusted, expected in ((True, "local:203.0.113.7"), (False, "local:testclient")):
+        repository = RecordingRepository()
+        app = create_app(
+            _settings(trust_proxy_headers=trusted), repository=repository, provider=FakeProvider()
+        )
+        with TestClient(app) as client:
+            client.post(
+                "/v1/ask",
+                json={"question": "Comment ?", "language": "fr"},
+                headers={"X-Forwarded-For": "203.0.113.7, 10.0.0.1"},
+            )
+        assert repository.actor_id == expected

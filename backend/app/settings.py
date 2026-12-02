@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     min_retrieval_similarity: float = 0.64
     max_requests_per_minute: int = 8
     max_requests_per_day: int = 80
+    # Only behind a tunnel or proxy you control: take the client IP from X-Forwarded-For.
+    trust_proxy_headers: bool = False
 
     @property
     def gemini_key(self) -> str | None:
