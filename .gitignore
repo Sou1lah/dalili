@@ -6,3 +6,7 @@
 .copilot-temporary-working-directory
 /Dalili.apk
 /dist/
+
+# Backend
+.venv/
+__pycache__/

@@ -76,4 +76,4 @@ fi
 
 cd "$ROOT_DIR/mobile"
 flutter pub get
-exec flutter run -d "$DEVICE"
+exec flutter run -d "$DEVICE" ${API_URL:+--dart-define=API_URL=$API_URL}
