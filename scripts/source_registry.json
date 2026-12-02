@@ -1,0 +1,22 @@
+{
+  "approved_domains": [
+    {
+      "domain": "univ-annaba.dz",
+      "issuer": "Badji Mokhtar University - Annaba",
+      "institution_code": "UBMA",
+      "source_type": "university"
+    },
+    {
+      "domain": "mesrs.dz",
+      "issuer": "Ministry of Higher Education and Scientific Research",
+      "institution_code": "",
+      "source_type": "ministry"
+    },
+    {
+      "domain": "umc.edu.dz",
+      "issuer": "Constantine University",
+      "institution_code": "UMC",
+      "source_type": "university"
+    }
+  ]
+}

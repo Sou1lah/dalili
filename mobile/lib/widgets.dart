@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app_state.dart';
 import 'data.dart';
@@ -10,10 +14,10 @@ String tr(BuildContext context, String key) =>
     textFor(context.read<DaliliAppState>().languageCode, key);
 
 class ScreenHeading extends StatelessWidget {
-  const ScreenHeading({required this.title, required this.subtitle, super.key});
+  const ScreenHeading({required this.title, this.subtitle, super.key});
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -22,14 +26,16 @@ class ScreenHeading extends StatelessWidget {
       Text(
         title,
         style: Theme.of(context).textTheme.headlineSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
+            ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3),
       ),
-      const SizedBox(height: 6),
-      Text(
-        subtitle,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
+      if (subtitle != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          subtitle!,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ],
     ],
   );
 }
@@ -38,47 +44,129 @@ class SampleNotice extends StatelessWidget {
   const SampleNotice({super.key});
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: Theme.of(context).colorScheme.secondaryContainer,
-    child: Padding(
-      padding: const EdgeInsetsDirectional.all(14),
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsetsDirectional.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.outlineVariant),
+      ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-          ),
-          const SizedBox(width: 10),
+          Icon(Icons.info_outline_rounded, color: colors.primary, size: 19),
+          const SizedBox(width: 9),
           Expanded(
             child: Text(
               tr(context, 'sampleLabel'),
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSecondaryContainer,
-                fontWeight: FontWeight.w600,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 class SourceChip extends StatelessWidget {
-  const SourceChip({required this.source, super.key});
+  const SourceChip({required this.source, this.citationIndex, super.key});
 
   final SourceRef source;
+  final int? citationIndex;
 
   @override
-  Widget build(BuildContext context) => Chip(
-    avatar: const Icon(Icons.description_outlined, size: 18),
-    label: Text(
-      '${source.file} · ${tr(context, 'pageShort')} ${source.page}',
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    ),
-    visualDensity: VisualDensity.compact,
-  );
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final avatar = citationIndex == null
+        ? Icon(Icons.description_outlined, size: 18, color: colors.primary)
+        : Text('S$citationIndex');
+    final label = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(source.file, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (source.issuer != null)
+          Text(
+            source.issuer!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        if (source.articleRef != null || source.sectionRef != null)
+          Text(
+            source.articleRef ?? source.sectionRef!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        if (source.page != null)
+          Text(
+            '${tr(context, 'pageShort')} ${source.page}'
+            '${source.pageEnd != null && source.pageEnd != source.page ? '–${source.pageEnd}' : ''}',
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        if (source.url != null)
+          Text(
+            source.url!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+      ],
+    );
+    if (source.url == null) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(top: 2),
+              child: avatar,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: label),
+        ],
+      );
+    }
+    return ActionChip(
+      avatar: avatar,
+      label: label,
+      onPressed: () => unawaited(_openSource(context, source.url!)),
+    );
+  }
+
+  Future<void> _openSource(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(tr(context, 'sourceOpenFailed'))));
+      return;
+    }
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(context, 'sourceOpenFailed'))),
+        );
+      }
+    } on PlatformException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(tr(context, 'sourceOpenFailed'))),
+        );
+      }
+    }
+  }
 }
 
 class VerificationNote extends StatelessWidget {
@@ -88,8 +176,9 @@ class VerificationNote extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.all(12),
     decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.tertiaryContainer,
-      borderRadius: BorderRadiusDirectional.circular(14),
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadiusDirectional.circular(10),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,14 +186,14 @@ class VerificationNote extends StatelessWidget {
         Icon(
           Icons.fact_check_outlined,
           size: 19,
-          color: Theme.of(context).colorScheme.onTertiaryContainer,
+          color: Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             tr(context, 'verifyNote'),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onTertiaryContainer,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ),
