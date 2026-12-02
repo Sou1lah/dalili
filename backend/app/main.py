@@ -157,9 +157,11 @@ def create_app(
                 detail="The RAG service is not configured yet.",
             )
 
-        actor_id = _authenticate(
-            authorization, config, request.client.host if request.client else None
-        )
+        client_host = request.client.host if request.client else None
+        forwarded = request.headers.get("x-forwarded-for")
+        if config.trust_proxy_headers and forwarded:
+            client_host = forwarded.split(",")[0].strip()[:64]
+        actor_id = _authenticate(authorization, config, client_host)
         question = scrub_personal_data(body.question)
         try:
             if not active_repository.consume_quota(

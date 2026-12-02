@@ -43,6 +43,21 @@ Re-running ingestion skips files already indexed, so it can be stopped and
 resumed. Embedding calls are paced for the Gemini free tier (about 25k tokens per
 minute), so a full corpus takes hours there; a paid tier is much faster.
 
+### Share the app through a temporary HTTPS tunnel
+
+Release builds only call HTTPS. To let a shared APK reach this laptop:
+
+```sh
+# backend/.env: TRUST_PROXY_HEADERS=true  (quotas per phone, not per tunnel)
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+ngrok http 127.0.0.1:8000
+DALILI_API_URL=https://<your-ngrok-domain> npm run apk   # from the repo root
+```
+
+Ask works only while the API, the tunnel and the database run on this machine.
+Development mode has no sign-in: anyone with the APK can ask questions, within
+the per-device quota, using your Gemini key.
+
 ### Trust levels
 
 - **trusted**: `review_status=approved` with a verified official URL. Ranked first.
