@@ -1,3 +1,4 @@
+import functools
 from collections.abc import Iterator, Sequence
 
 from google import genai
@@ -21,9 +22,17 @@ class GeminiProvider:
         self._client.close()
 
     def embed_query(self, query: str) -> list[float]:
+        # Suggested and repeated questions are common; skip the Gemini round trip.
+        return list(self._embed_query_cached(normalize_search_text(query)))
+
+    @functools.lru_cache(maxsize=512)
+    def _embed_query_cached(self, query: str) -> tuple[float, ...]:
+        return tuple(self._embed_query_uncached(query))
+
+    def _embed_query_uncached(self, query: str) -> list[float]:
         response = self._client.models.embed_content(
             model=self._embedding_model,
-            contents=normalize_search_text(query),
+            contents=query,
             config=types.EmbedContentConfig(
                 task_type="QUESTION_ANSWERING",
                 output_dimensionality=self._embedding_dimensions,

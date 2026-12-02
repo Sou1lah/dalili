@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from contextlib import asynccontextmanager
 from datetime import date
 from typing import Literal
@@ -20,9 +21,18 @@ logger = logging.getLogger("dalili.rag")
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=2, max_length=2000)
+    question: str = Field(min_length=2, max_length=1000)
     language: Literal["ar", "ar-DZ", "fr", "en"]
-    institution: str | None = Field(default=None, max_length=80)
+    institution: str | None = Field(default=None, pattern=r"^[A-Z]{2,12}$")
+
+
+# Emails and long digit runs (registration numbers, phone and ID numbers) are
+# never needed to answer a procedure question, so they are not sent to Google AI.
+_PERSONAL_DATA = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d .-]{6,}\d")
+
+
+def scrub_personal_data(text: str) -> str:
+    return _PERSONAL_DATA.sub("[…]", text)
 
 
 def _event(name: str, payload: dict) -> str:
@@ -32,9 +42,11 @@ def _event(name: str, payload: dict) -> str:
 def _authenticate(
     authorization: str | None,
     settings: Settings,
+    client_host: str | None = None,
 ) -> str:
     if settings.app_env == "development" and settings.allow_unauthenticated_local:
-        return "local-development"
+        # Quotas still apply per device when sign-in is off.
+        return f"local:{client_host or 'unknown'}"
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="A valid sign-in is required.")
     if not settings.supabase_url or not settings.supabase_anon_key:
@@ -145,7 +157,10 @@ def create_app(
                 detail="The RAG service is not configured yet.",
             )
 
-        actor_id = _authenticate(authorization, config)
+        actor_id = _authenticate(
+            authorization, config, request.client.host if request.client else None
+        )
+        question = scrub_personal_data(body.question)
         try:
             if not active_repository.consume_quota(
                 actor_id,
@@ -156,10 +171,10 @@ def create_app(
                     status_code=429,
                     detail="Question limit reached. Try again later.",
                 )
-            embedding = active_provider.embed_query(body.question)
+            embedding = active_provider.embed_query(question)
             matches = active_repository.search(
                 embedding=embedding,
-                query=body.question,
+                query=question,
                 institution=body.institution or config.default_institution,
                 limit=8,
             )
@@ -206,7 +221,7 @@ def create_app(
             started = False
             try:
                 for text in active_provider.stream_answer(
-                    body.question,
+                    question,
                     body.language,
                     evidence,
                 ):
