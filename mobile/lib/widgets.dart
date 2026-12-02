@@ -81,71 +81,73 @@ class SourceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final avatar = citationIndex == null
-        ? Icon(Icons.description_outlined, size: 18, color: colors.primary)
-        : Text('S$citationIndex');
-    final label = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(source.file, maxLines: 1, overflow: TextOverflow.ellipsis),
-        if (source.issuer != null)
-          Text(
-            source.issuer!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        if (source.articleRef != null || source.sectionRef != null)
-          Text(
-            source.articleRef ?? source.sectionRef!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        if (source.page != null)
-          Text(
-            '${tr(context, 'pageShort')} ${source.page}'
+    final text = Theme.of(context).textTheme;
+    final article = source.articleRef;
+    final meta = [
+      if (article != null) 'Art. $article' else if (source.sectionRef != null) source.sectionRef!,
+      if (source.page != null)
+        '${tr(context, 'pageShort')} ${source.page}'
             '${source.pageEnd != null && source.pageEnd != source.page ? '–${source.pageEnd}' : ''}',
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        if (!source.trusted)
-          Text(
-            tr(context, 'unverifiedSource'),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: colors.error,
-              fontWeight: FontWeight.w600,
+    ].join(' · ');
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: source.url == null
+          ? null
+          : () => unawaited(_openSource(context, source.url!)),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 6, horizontal: 4),
+        child: Row(
+          children: [
+            Container(
+              width: 28,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                citationIndex == null ? '•' : 'S$citationIndex',
+                style: text.labelSmall?.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-        if (source.url != null)
-          Text(
-            source.url!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-      ],
-    );
-    if (source.url == null) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 24,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(top: 2),
-              child: avatar,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    source.file,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: meta),
+                        if (!source.trusted)
+                          TextSpan(
+                            text: '${meta.isEmpty ? '' : ' · '}${tr(context, 'unverifiedSource')}',
+                            style: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
+                          ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: label),
-        ],
-      );
-    }
-    return ActionChip(
-      avatar: avatar,
-      label: label,
-      onPressed: () => unawaited(_openSource(context, source.url!)),
+            if (source.url != null)
+              Icon(Icons.open_in_new_rounded, size: 16, color: colors.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 
@@ -393,6 +395,43 @@ class AnswerText extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Answer sources, collapsed by default so the answer stays the focus.
+class SourceList extends StatelessWidget {
+  const SourceList({required this.sources, super.key});
+
+  final List<SourceRef> sources;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final unverified = sources.where((source) => !source.trusted).length;
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: EdgeInsets.zero,
+        dense: true,
+        visualDensity: VisualDensity.compact,
+        leading: Icon(Icons.menu_book_outlined, size: 18, color: colors.primary),
+        title: Text(
+          '${tr(context, 'answerSources')} (${sources.length})',
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        subtitle: unverified == 0
+            ? null
+            : Text(
+                '$unverified ${tr(context, 'unverifiedSource').toLowerCase()}',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.error),
+              ),
+        children: [
+          for (var index = 0; index < sources.length; index++)
+            SourceChip(source: sources[index], citationIndex: index + 1),
+        ],
+      ),
     );
   }
 }
