@@ -59,7 +59,13 @@ class _AskScreenState extends State<AskScreen> {
     final question = (suggestion ?? _controller.text).trim();
     if (question.isEmpty || _isTyping) return;
 
-    final languageCode = context.read<DaliliAppState>().languageCode;
+    final appLanguage = context.read<DaliliAppState>().languageCode;
+    // Answer in the language the question is written in (the spec's rule).
+    final languageCode = RegExp(r'[\u0600-\u06FF]').hasMatch(question)
+        ? 'ar'
+        : appLanguage == 'ar'
+        ? 'fr'
+        : appLanguage;
     _controller.clear();
     FocusScope.of(context).unfocus();
     final assistantMessage = _ChatMessage(retryQuestion: question)
@@ -376,17 +382,7 @@ class _AssistantContent extends StatelessWidget {
           Text(tr(context, message.errorKey!)),
           if (message.sources.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 4,
-              runSpacing: 2,
-              children: [
-                for (var index = 0; index < message.sources.length; index++)
-                  SourceChip(
-                    source: message.sources[index],
-                    citationIndex: index + 1,
-                  ),
-              ],
-            ),
+            SourceList(sources: message.sources),
           ],
           if (onRetry != null)
             TextButton.icon(
@@ -449,17 +445,7 @@ class _AssistantContent extends StatelessWidget {
         ),
         if (message.sources.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 4,
-            runSpacing: 2,
-            children: [
-              for (var index = 0; index < message.sources.length; index++)
-                SourceChip(
-                  source: message.sources[index],
-                  citationIndex: index + 1,
-                ),
-            ],
-          ),
+          SourceList(sources: message.sources),
         ],
       ],
     );
