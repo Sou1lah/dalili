@@ -197,6 +197,7 @@ const Map<String, String> fr = {
   'unknownUpload':
       'La sélection de fichiers n’est pas disponible dans cette version.',
   'sourceChipEmpty': 'Aucune référence disponible',
+  'unverifiedSource': 'Source non vérifiée',
 };
 
 const Map<String, String> ar = {
@@ -393,6 +394,7 @@ const Map<String, String> ar = {
   'scholarshipStep3': 'أودع الملف لدى مكتب الطلبة.',
   'unknownUpload': 'اختيار الملفات غير متاح في هذه النسخة.',
   'sourceChipEmpty': 'لا توجد مراجع متاحة',
+  'unverifiedSource': 'مصدر غير موثّق',
 };
 
 const Map<String, String> en = {
@@ -591,6 +593,7 @@ const Map<String, String> en = {
   'scholarshipStep3': 'Submit the file to the student office.',
   'unknownUpload': 'File selection is not available in this version.',
   'sourceChipEmpty': 'No reference available',
+  'unverifiedSource': 'Unverified source',
 };
 
 const translations = <String, Map<String, String>>{

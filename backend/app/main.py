@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from .gemini import GeminiProvider
 from .repository import RagRepository
 from .settings import Settings
+from .templates import NOT_FOUND_MARKER, found_footer, not_found_text
 
 logger = logging.getLogger("dalili.rag")
 
@@ -75,10 +76,13 @@ def _source_payload(item: dict) -> dict:
     publication_date = item.get("publication_date")
     if isinstance(publication_date, date):
         publication_date = publication_date.isoformat()
+    url = item["source_url"]
     return {
         "title": item["title"],
         "issuer": item["issuer"],
-        "url": item["source_url"],
+        # Unreviewed local files have no public URL yet.
+        "url": None if url.startswith("local:") else url,
+        "trusted": item.get("trust_level", "trusted") == "trusted",
         "page_start": item.get("page_start"),
         "page_end": item.get("page_end"),
         "article_ref": item.get("article_ref"),
@@ -186,29 +190,55 @@ def create_app(
         ][:5]
         sources = [_source_payload(item) for item in evidence]
 
+        has_unverified = any(not source["trusted"] for source in sources)
+
+        def not_found():
+            yield _event("sources", {"found": False, "sources": []})
+            yield _event("token", {"text": not_found_text(body.language)})
+            yield _event("complete", {"found": False, "template": "not_found"})
+
         def stream():
-            yield _event("sources", {"found": bool(evidence), "sources": sources})
             if not evidence:
-                yield _event("complete", {"found": False})
+                yield from not_found()
                 return
+            # Hold back the start of the reply until we know it is not the refusal marker.
+            buffered = ""
+            started = False
             try:
-                generated = False
                 for text in active_provider.stream_answer(
                     body.question,
                     body.language,
                     evidence,
                 ):
-                    if text:
-                        generated = True
-                    yield _event("token", {"text": text})
+                    if not text:
+                        continue
+                    if started:
+                        yield _event("token", {"text": text})
+                        continue
+                    buffered += text
+                    if len(buffered.strip()) < len(NOT_FOUND_MARKER):
+                        continue
+                    if buffered.strip().startswith(NOT_FOUND_MARKER):
+                        yield from not_found()
+                        return
+                    started = True
+                    yield _event("sources", {"found": True, "sources": sources})
+                    yield _event("token", {"text": buffered})
             except APIError as error:
                 logger.warning("Google AI generation request failed: %s", error.code)
                 yield _event("error", {"code": "generation_unavailable"})
                 return
-            if not generated:
-                yield _event("error", {"code": "empty_generation"})
-                return
-            yield _event("complete", {"found": True})
+            if not started:
+                if buffered.strip().startswith(NOT_FOUND_MARKER):
+                    yield from not_found()
+                    return
+                if not buffered.strip():
+                    yield _event("error", {"code": "empty_generation"})
+                    return
+                yield _event("sources", {"found": True, "sources": sources})
+                yield _event("token", {"text": buffered})
+            yield _event("token", {"text": found_footer(body.language, has_unverified)})
+            yield _event("complete", {"found": True, "template": "found"})
 
         return StreamingResponse(
             stream(),

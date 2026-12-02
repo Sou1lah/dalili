@@ -109,6 +109,14 @@ class SourceChip extends StatelessWidget {
             '${source.pageEnd != null && source.pageEnd != source.page ? '–${source.pageEnd}' : ''}',
             style: Theme.of(context).textTheme.labelSmall,
           ),
+        if (!source.trusted)
+          Text(
+            tr(context, 'unverifiedSource'),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: colors.error,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         if (source.url != null)
           Text(
             source.url!,
@@ -257,4 +265,75 @@ class DirectionalIcon extends StatelessWidget {
     flipX: Directionality.of(context) == TextDirection.rtl,
     child: Icon(icon, size: size),
   );
+}
+
+/// Renders a templated server answer: `**bold**` spans, and `> ` lines as a
+/// note box (the verification and unverified-source notices).
+class AnswerText extends StatelessWidget {
+  const AnswerText(this.text, {super.key});
+
+  final String text;
+
+  static final _bold = RegExp(r'\*\*(.+?)\*\*');
+
+  static TextSpan _spans(String line) {
+    final spans = <TextSpan>[];
+    var start = 0;
+    for (final match in _bold.allMatches(line)) {
+      if (match.start > start) {
+        spans.add(TextSpan(text: line.substring(start, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: match.group(1),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      );
+      start = match.end;
+    }
+    if (start < line.length) spans.add(TextSpan(text: line.substring(start)));
+    return TextSpan(children: spans);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = text.trimRight().split('\n');
+    final body = lines.where((line) => !line.startsWith('> ')).join('\n').trim();
+    final notes = [
+      for (final line in lines)
+        if (line.startsWith('> ')) line.substring(2),
+    ];
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (body.isNotEmpty) Text.rich(_spans(body)),
+        if (notes.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsetsDirectional.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadiusDirectional.circular(10),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.fact_check_outlined, size: 19, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    notes.join('\n'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }

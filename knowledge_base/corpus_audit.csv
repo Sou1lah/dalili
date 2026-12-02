@@ -3,7 +3,7 @@ file_id,kind,bytes,pages,sample_text_chars,sample_arabic_chars,text_review,prove
 00516bfffcf5a0b07810a129b9ca60b4e10dc89ab55649bf1ad34fa3cc1cdd1c,pdf,809558,4,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 036c408fa1a7c80eee79b462e51d8ea6cf485dde6bd746015701772007c667f0,pdf,1575278,52,1911,361,extracted_text_present,unverified,,,,,,,,,,pending
 04c16d968d180157498f79e431b48e1280bd45ae8c902d6d564108fd06f72661,pdf,334305,1,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
-04ea554ff1a7765c977d33bc4b8d30b737d81fee06e5a9ce762a42bd6de652f8,pdf,154048,6,5366,0,extracted_text_present,unverified,,,,,,,,,,pending
+04ea554ff1a7765c977d33bc4b8d30b737d81fee06e5a9ce762a42bd6de652f8,pdf,154048,6,5366,0,extracted_text_present,verified,https://fac.umc.edu.dz/fse/uploads/arrete-371.pdf,Ministerial Order 371: university disciplinary councils,,national,fr,arrete,2014-06-11,,,approved
 05464be273bd63df11619be670fca403ab4d9de98001913e62a8c500ea56a4b4,pdf,1775685,53,2017,500,extracted_text_present,unverified,,,,,,,,,,pending
 0604b98d4815a55f57aff94a1967e1b1dd0b9cab5c093a87d816ef7f5a9fe50a,pdf,353729,8,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 095dcdfb3987ae4057e8f07f67b4a79507e856b6afa6f16818d4600a28ea15aa,pdf,3225481,15,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
@@ -22,7 +22,7 @@ file_id,kind,bytes,pages,sample_text_chars,sample_arabic_chars,text_review,prove
 16581afb9ce885badb125ea9942e24ab1f7c2163b093eda1bea3b8ef883ef4d2,pdf,8913228,20,1819,0,extracted_text_present,unverified,,,,,,,,,,pending
 19c697e307a89fb14f6a29a944e7dc25f34eab60181bc637b9a2dc355c886d02,pdf,407819,2,10657,1165,extracted_text_present,unverified,,,,,,,,,,pending
 1a4d813e922bdc1d96efdcd316abc4efef6a207a897cafccf5e8c37c87b43729,pdf,1053279,41,1516,293,extracted_text_present,unverified,,,,,,,,,,pending
-1ef69cc0646ba5499ab1dc4646b47090f4509b392883f9cae37678707da20a29,pdf,459443,13,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
+1ef69cc0646ba5499ab1dc4646b47090f4509b392883f9cae37678707da20a29,pdf,459443,13,0,0,ocr_or_manual_text_review_required,verified,https://fac.umc.edu.dz/fse/uploads/arrete-1082.pdf,Ministerial Order 1082: prevention of plagiarism,,national,fr,arrete,2020-12-27,,,approved
 20851e2bae73cc9915b81b0bf4713e48b4190547c864a6c2616d7d9acbb07745,pdf,3950697,12,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 22910923074e55e72ddb481b0d82b74445b94a1c7313d16f8cdfd73775b83b89,pdf,4817578,18,19618,8962,extracted_text_present,unverified,,,,,,,,,,pending
 23061c714629fdc9bd76329dc97547aa05a530344c7618c77a339cffb18ae76f,pdf,248347,3,9758,0,extracted_text_present,unverified,,,,,,,,,,pending
@@ -61,7 +61,7 @@ file_id,kind,bytes,pages,sample_text_chars,sample_arabic_chars,text_review,prove
 54d83c2a134d731f97d0e7aa10831f0800cb9e16a989a7b4aa34e34318196360,pdf,2321444,71,5386,1363,extracted_text_present,unverified,,,,,,,,,,pending
 58fc97f605dbdce8544fb67379d5468347b6b30ec6c28507cfb21abc295151f8,pdf,1915808,3,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 590ace073473bcac5c3330acf5395cc0355abbbab240b79420b6421a523afde4,pdf,920304,27,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
-5cb0cd6136a51785d0954815a3f43aea54d046877d65fa316ad888d018c50335,pdf,301581,5,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
+5cb0cd6136a51785d0954815a3f43aea54d046877d65fa316ad888d018c50335,pdf,301581,5,0,0,ocr_or_manual_text_review_required,verified,https://fac.umc.edu.dz/fse/uploads/loi-08-06.pdf,Law 08-06 amending Law 99-05,,national,fr,regulation,2008-02-23,,,approved
 5f2aa456aee044bc4d455b984c97b7d590c38e09a2ec1fe7fab6dd237558c828,pdf,678500,3,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 60f3a6b849678082939f9792f212be8deaa27095f5c5bdc553dadc208a38cf51,pdf,466041,7,85,0,extracted_text_present,unverified,,,,,,,,,,pending
 6284d4ce6b468fbf257f1c7561a8f909750b0dfed6a4d8c413c404561bb9949c,pdf,6117572,85,2298,408,extracted_text_present,unverified,,,,,,,,,,pending
@@ -81,16 +81,16 @@ file_id,kind,bytes,pages,sample_text_chars,sample_arabic_chars,text_review,prove
 75f6b2421e84a2e0feb49f54130e480f86af13035fe5b34eaee2385e174d24cd,pdf,741651,185,7001,0,extracted_text_present,unverified,,,,,,,,,,pending
 7711138ca854727f1eda90a8f223bc1e9a01f1f2d391ad55b4b4d2f2b10d832c,pdf,523590,2,5134,0,extracted_text_present,unverified,,,,,,,,,,pending
 783d8b0817edb604a233a7c1e8071cc6b767aa08ec08df3f6cea95390cdcb478,pdf,2522148,60,2086,536,extracted_text_present,unverified,,,,,,,,,,pending
-7933f9af5dde70ed510ca6b7a01dc913feb3bb40a01bccd7645d5a9c448cee88,pdf,85342,3,5611,0,extracted_text_present,unverified,,,,,,,,,,pending
+7933f9af5dde70ed510ca6b7a01dc913feb3bb40a01bccd7645d5a9c448cee88,pdf,85342,3,5611,0,extracted_text_present,verified,https://fac.umc.edu.dz/fse/uploads/arrete-362.pdf,Ministerial Order 362: Master thesis preparation and defense,,national,fr,arrete,2014-06-09,,,approved
 7bd4d2d2caca98c0dbaea522daf3ddfc437629e044640198aef79259ab980bad,pdf,1462341,2,7736,0,extracted_text_present,unverified,,,,,,,,,,pending
 7d9afb47be3816d0051430efc719637d2d0a65226a6351d86a9e7ed3844f239d,pdf,1214564,3,11510,3888,extracted_text_present,unverified,,,,,,,,,,pending
 7e20f70fa89918ec2f367144ea1a955920f6e8a2fb7b75900c04807c263e3e89,pdf,7538250,22,15401,6875,extracted_text_present,unverified,,,,,,,,,,pending
 809b2c7e723d2b6d3c1f68ce3c445bbd176737b149486920e4d32d4629e43389,pdf,500165,2,4501,0,extracted_text_present,unverified,,,,,,,,,,pending
-85f17774268c897ecdb05587f9b65e7e04e5309e7c27a467075e0834ebe72a86,pdf,32113,2,12449,0,extracted_text_present,unverified,,,,,,,,,,pending
+85f17774268c897ecdb05587f9b65e7e04e5309e7c27a467075e0834ebe72a86,pdf,32113,2,12449,0,extracted_text_present,verified,https://fac.umc.edu.dz/fse/uploads/decret-23-380.pdf,Executive Decree 23-380: amendments to scholarship rules,,national,fr,decree,2023-10-25,,,approved
 879c5b3bb49fd8b20a1fe8993cced03c498c004465c6da397716d3c49cc69362,docx,79267,unknown,1645,0,extracted_text_present,unverified,,,,,,,,,,pending
 881665b78a0b5c42a8ef2d454efd2ba349af13ed3599240f6a83788d6f86dc0f,pdf,309828,5,19744,0,extracted_text_present,unverified,,,,,,,,,,pending
 8894ddc262076e0c9b8e4e4c6f1e7e16a17fbf369296ab580575a0c266911352,pdf,213959,2,2739,0,extracted_text_present,unverified,,,,,,,,,,pending
-889d2123855ad92755ae97e2d63ec6af16e1f29799005aa1c7fb14f40d644cff,pdf,387460,7,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
+889d2123855ad92755ae97e2d63ec6af16e1f29799005aa1c7fb14f40d644cff,pdf,387460,7,0,0,ocr_or_manual_text_review_required,verified,https://fac.umc.edu.dz/fse/uploads/loi-99-05.pdf,Law 99-05 on higher education,,national,fr,regulation,1999-04-04,,,approved
 88d4eed313b6b49caafabef467964abc58f3c7fa70ceef3d392baea90f94a4ce,pdf,459797,2,4643,0,extracted_text_present,unverified,,,,,,,,,,pending
 8924a6b4d4981f9be7cef659cf249a76e4f9a6bf518bdc4dd09385bb0fd0f5f0,pdf,115153,3,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 893f758f44474f4d510645ba32c6d2873455011c0726b4406f4b251b85ce5ef5,pdf,1045900,39,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
@@ -101,7 +101,7 @@ file_id,kind,bytes,pages,sample_text_chars,sample_arabic_chars,text_review,prove
 948edecd2e91d0ab78fc352cbb29030cc235720093c1e954621fa5f78e916aaa,pdf,292356,26,12940,0,extracted_text_present,unverified,,,,,,,,,,pending
 9527f62c211d1575765931670e991d8924e678f324d114ee7204fb13c3c3add5,pdf,1035676,7,1038,79,extracted_text_present,unverified,,,,,,,,,,pending
 9767883fd03b1ea24c3f230fa7a72ea184ec26d281bb70689e0998fdb1a1b1e5,pdf,2598956,11,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
-980a557aebcad11ceb47be6f04231f3500218c3fc14f0010a133d62eecb553c8,pdf,6306913,28,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
+980a557aebcad11ceb47be6f04231f3500218c3fc14f0010a133d62eecb553c8,pdf,6306913,28,0,0,ocr_or_manual_text_review_required,verified,https://fac.umc.edu.dz/fse/uploads/1165.pdf,Ministerial Order 1165: registration and LMD progression,,national,ar,arrete,2025-10-04,,,approved
 9860a54677d8c803bacbe0c825e2be190ed86ef366329d55e67b20bd4507727e,pdf,492878,4,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 9ba3944028e644617555986f64ce675003ca0849a7a9edca1205e733e8ce56c9,pdf,1601734,2,4311,184,extracted_text_present,unverified,,,,,,,,,,pending
 9becad01529fc2611cb09aa02e84c57c8eb24df6d0606877a372b9e5ff728dc7,pdf,680312,2,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
@@ -113,7 +113,7 @@ a802fdf039039e9cfadce6609721a46ec6fdd6ed30a0cf68f988049114293ba3,pdf,67169,2,0,0
 a9d73b5ba4234de8a29681f9bbb9e7121d8151008afce8ab085d3eb1493d58a2,docx,121745,unknown,6866,0,extracted_text_present,unverified,,,,,,,,,,pending
 aa30880785c6125a92ccbd86d24d9747df71aae69bbc433f9bf423b28553e575,pdf,3415054,50,5809,1467,extracted_text_present,unverified,,,,,,,,,,pending
 ab18b98b1bf8bd2a53351750f7b2133524feb8d873c3ba5f04b0fcb677e4bd15,pdf,955298,7,1042,79,extracted_text_present,unverified,,,,,,,,,,pending
-af40504f256706a5aebe28391faa13fb463a42179c8f34ff53d150de8332f8e0,pdf,72294,10,20442,0,extracted_text_present,unverified,,,,,,,,,,pending
+af40504f256706a5aebe28391faa13fb463a42179c8f34ff53d150de8332f8e0,pdf,72294,10,20442,0,extracted_text_present,verified,https://fac.umc.edu.dz/fse/uploads/decret-22-208.pdf,Executive Decree 22-208: higher-education study and training framework,,national,fr,decree,2022-06-05,,,approved
 b05236c6c5810d5c9b96db114ba860ae8a8d9c8cc7c7559d9749bdf5089250e6,pdf,2950575,4,11279,0,extracted_text_present,unverified,,,,,,,,,,pending
 b1c03dd6086263e6d675f00061ba2fca5760e86650434945f5d79448772960ba,pdf,2088586,68,1805,355,extracted_text_present,unverified,,,,,,,,,,pending
 b4a98a534e566e2b099cdf44729c0f4404964591ca599830d7015763c96227a3,pdf,16981404,34,3312,2161,extracted_text_present,unverified,,,,,,,,,,pending
@@ -148,7 +148,7 @@ df1398e51f39e2eb18e97956318f20a37248f13143d994e5e9b4fef3c420c12a,docx,38893,unkn
 e0bee06450c842d5812ddf12be79f42e2cb255aa4ce70916707f4cd71dbd287d,docx,39230,unknown,1670,1128,extracted_text_present,unverified,,,,,,,,,,pending
 e0f7d526f75f5bbc1d4f350b4d98d33601de01c0338a8116830615866b0a64d9,pdf,2164392,302,5751,200,extracted_text_present,unverified,,,,,,,,,,pending
 e1266347e4cd301c2fd25da3f9a59255c094e443d6bea4a9d8042f9f53f44f2f,pdf,4139245,239,5418,1277,extracted_text_present,unverified,,,,,,,,,,pending
-e17fe2e1174930b6d1c1cfc25471762bcc8438cf071e85f785d47ca243b65b07,pdf,116413,3,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
+e17fe2e1174930b6d1c1cfc25471762bcc8438cf071e85f785d47ca243b65b07,pdf,116413,3,0,0,ocr_or_manual_text_review_required,verified,https://fac.umc.edu.dz/fse/uploads/arrete-44.pdf,Ministerial Order 44: scientific clubs,,national,fr,arrete,2019-01-13,,,approved
 e20cd4ad758f47d63f2cc378aba3c51551fcf88193d6f584ada61e19a8992e7e,pdf,328883,1,0,0,ocr_or_manual_text_review_required,unverified,,,,,,,,,,pending
 e330e3c3d377589b02bec2068531bba5435c8520d77e73a2f6c0e8601bf90518,pdf,660195,13,11710,5442,extracted_text_present,unverified,,,,,,,,,,pending
 e81baa118daf0106cb770dbf069bce10d49d929cf485c40c0e8c9fe8b85b3664,pdf,1928402,106,3972,0,extracted_text_present,unverified,,,,,,,,,,pending

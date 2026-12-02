@@ -8,4 +8,4 @@
 /dist/
 
 # Local corpus binaries (large, not committed)
-knowledge_base/.downloads/
+knowledge_base/.downloads
