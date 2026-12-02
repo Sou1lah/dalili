@@ -159,3 +159,22 @@ def test_garbled_text_layer_is_sent_to_ocr():
         "Article 3 : Les thèmes des mémoires de master doivent être définis pour répondre "
         "aux objectifs pédagogiques de la formation et aux objectifs de recherche." * 2
     )
+
+
+def test_embedding_retries_through_network_drops(monkeypatch):
+    import httpx
+
+    from app import ingestion
+
+    monkeypatch.setattr(ingestion.time, "sleep", lambda _: None)
+    calls = []
+
+    class FlakyProvider:
+        def embed_documents(self, texts):
+            calls.append(1)
+            if len(calls) < 3:
+                raise httpx.ConnectError("Temporary failure in name resolution")
+            return [[0.0]] * len(texts)
+
+    assert ingestion._embed_with_retry(FlakyProvider(), ["a"]) == [[0.0]]
+    assert len(calls) == 3
