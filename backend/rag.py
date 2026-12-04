@@ -14,7 +14,8 @@ COLLECTION = "dalili"
 EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
 EMBED_DIM = int(os.getenv("EMBED_DIM", "768"))
 # Cosine distance (0 = identical). Tune on the 30-question sheet.
-MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", "0.65"))
+# Measured with gemini-embedding-001: on-topic ~0.29-0.36, off-topic ~0.47+.
+MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", "0.42"))
 TOP_K = 4
 LANGUAGES = {"fr": "French", "ar": "Arabic", "en": "English"}
 NOT_FOUND = "NOT_FOUND"
