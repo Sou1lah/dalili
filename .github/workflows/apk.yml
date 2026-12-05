@@ -1,0 +1,38 @@
+name: Build APK
+
+on:
+  push:
+    branches: [claude/ai-hosting-external-devices-944ae4, apk-cloud-build]
+    paths: [mobile/**, .github/workflows/apk.yml]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Public backend URL, not a secret. Override with a repository variable if the service moves.
+      DALILI_API_URL: ${{ vars.DALILI_API_URL || 'https://dalili-api-p5w6.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - name: Test
+        working-directory: mobile
+        run: flutter test
+      - name: Build release APKs
+        working-directory: mobile
+        # One APK per CPU type keeps each file well under Telegram's 50 MB bot limit.
+        run: flutter build apk --release --split-per-abi --dart-define=DALILI_API_URL=$DALILI_API_URL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dalili-apk
+          path: mobile/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 14

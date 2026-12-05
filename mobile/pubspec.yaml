@@ -14,7 +14,9 @@ dependencies:
   http: ^1.6.0
   material_ui: ^1.1.0
   provider: ^6.1.5+1
+  record: ^7.2.0
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -22,8 +24,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/fonts/
   fonts:
     - family: Lexend
       fonts:

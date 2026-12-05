@@ -6,10 +6,12 @@ model and runs in under 100 MB of RAM.
 
 | File | What it does |
 | --- | --- |
-| `main.py` | `GET /health`, `POST /ask` (contract in the technical reference, section 4) |
-| `rag.py` | Embedding, vector search, refusal gate, LLM call |
+| `main.py` | `GET /health`, `POST /v1/ask` (event stream used by the app), `POST /v1/transcribe` (WAV to text), older `POST /ask` |
+| `router.py` | Greetings, thanks and "who are you" replies in French, Arabic and English, without an LLM call |
+| `rag.py` | Scope check and French query rewrite, hybrid search (vectors + BM25), streamed answer with `[S1]` citations |
+| `ocr.py` | Re-extracts scanned PDFs with Gemini into `knowledge_base/pages` (review before indexing) |
 | `ingest.py` | Indexes page-indexed Markdown into `db/`. Skips files marked `manual_ocr_required` |
-| `test_ingest.py` | Self-check for parsing and chunking: `python test_ingest.py` |
+| `test_ingest.py`, `test_main.py` | Self-checks without network calls: `python test_ingest.py && python test_main.py` |
 | `db/` | The prebuilt index, committed so the server starts without re-embedding |
 
 ## Run locally
@@ -75,6 +77,19 @@ changes each time the tunnel restarts.
 
 If the backend cannot be reached, the app falls back to its built-in demo answers.
 
+## How a question is handled
+
+1. Greetings, thanks and "who are you" get a fixed reply (`intent: greeting`), with no LLM call.
+2. One Gemini call checks the scope and rewrites the question as a French search query (the
+   documents are mostly French). Off-topic messages get a polite refusal (`intent: off_topic`).
+3. Hybrid search: vector search on the French query and the original question, plus BM25 keyword
+   search, merged by reciprocal rank fusion. A chunk is kept only with a close vector match or a
+   top keyword match.
+4. Gemini answers from the numbered sources only, streamed line by line, each step tagged `[S1]`.
+   With no usable sources it says so (`intent: not_found`).
+
+Every `/v1/ask` and `/v1/transcribe` call is limited to `RATE_LIMIT_PER_MINUTE` (default 20) per client.
+
 ## Before a public launch
 
-Restrict CORS, add rate limiting, and tune `MAX_DISTANCE` on the 30-question test sheet.
+Restrict CORS and tune `MAX_DISTANCE` on the 30-question test sheet.
