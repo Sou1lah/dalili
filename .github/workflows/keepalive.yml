@@ -1,7 +1,6 @@
 name: Keep backend awake
 
 # Render's free tier sleeps after 15 idle minutes and takes about a minute to wake.
-# GitHub runs scheduled workflows only from the default branch, so this starts working once merged to main.
 on:
   schedule:
     - cron: '*/10 * * * *'

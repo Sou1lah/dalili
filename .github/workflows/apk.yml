@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [claude/ai-hosting-external-devices-944ae4, apk-cloud-build]
+    branches: [main, claude/ai-hosting-external-devices-944ae4]
     paths: [mobile/**, .github/workflows/apk.yml]
   workflow_dispatch:
 
