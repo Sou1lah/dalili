@@ -14,8 +14,9 @@ COLLECTION = "dalili"
 EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
 EMBED_DIM = int(os.getenv("EMBED_DIM", "768"))
 # Cosine distance (0 = identical). Tune on the 30-question sheet.
-# Measured with gemini-embedding-001: on-topic ~0.29-0.36, off-topic ~0.47+.
-MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", "0.42"))
+# gemini-embedding-001: same-language questions sit at 0.29-0.42, cross-language (English/Arabic vs French
+# documents) at 0.43-0.52, overlapping off-topic ones (0.47+). Keep the gate loose; the LLM refuses off-topic.
+MAX_DISTANCE = float(os.getenv("MAX_DISTANCE", "0.55"))
 TOP_K = 4
 LANGUAGES = {"fr": "French", "ar": "Arabic", "en": "English"}
 NOT_FOUND = "NOT_FOUND"
