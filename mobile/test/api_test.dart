@@ -1,68 +1,15 @@
 import 'dart:convert';
 
+import 'dart:typed_data';
+
 import 'package:dalili_app/api.dart';
-import 'package:dalili_app/models.dart';
+import 'package:dalili_app/voice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'package:http/testing.dart' as http_testing;
 
 void main() {
   group('DaliliApi', () {
-    final api = DaliliApi();
-
-    test('returns a sample answer with a source reference', () async {
-      final answer = await api.ask('transcript', 'fr');
-
-      expect(answer.found, isTrue);
-      expect(answer.answer.split('\n'), hasLength(3));
-      expect(answer.sources, hasLength(1));
-      expect(answer.sources.single.page, 12);
-      expect(answer.sources.single.file, contains('guide'));
-    });
-
-    test('returns no answer for weather questions', () async {
-      final answer = await api.ask('weather tomorrow', 'en');
-
-      expect(answer.found, isFalse);
-      expect(answer.answer, isEmpty);
-      expect(answer.sources, isEmpty);
-    });
-
-    test('uses the backend answer when API_URL is set', () async {
-      late http.Request sent;
-      final api = DaliliApi(
-        baseUrl: 'https://example.test',
-        client: MockClient((request) async {
-          sent = request;
-          return http.Response.bytes(
-            utf8.encode(
-              '{"found":true,"answer":"1. Étape","sources":[{"file":"a.pdf","page":3}]}',
-            ),
-            200,
-          );
-        }),
-      );
-
-      final answer = await api.ask('attestation', 'fr');
-
-      expect(sent.url.toString(), 'https://example.test/ask');
-      expect(jsonDecode(sent.body), {'question': 'attestation', 'lang': 'fr'});
-      expect(answer.answer, '1. Étape');
-      expect(answer.sources.single.file, 'a.pdf');
-    });
-
-    test('falls back to demo answers when the backend fails', () async {
-      final api = DaliliApi(
-        baseUrl: 'https://example.test',
-        client: MockClient((_) async => http.Response('', 502)),
-      );
-
-      final answer = await api.ask('transcript', 'fr');
-
-      expect(answer.found, isTrue);
-      expect(answer.sources.single.page, 12);
-    });
-
     test('decodes UTF-8 response bytes', () {
       final response = http.Response.bytes(
         utf8.encode('{"answer":"démarche"}'),
@@ -72,21 +19,100 @@ void main() {
       expect(DaliliApi.decodeResponse(response)['answer'], 'démarche');
     });
 
-    test('parses missing and malformed fields safely', () {
-      final answer = Answer.fromJson({
-        'found': null,
-        'answer': null,
-        'sources': [
-          {'file': 'guide.pdf', 'page': '12'},
-          {'file': 'valid.pdf', 'page': 4},
-          null,
-        ],
+    test('streams answer tokens and source metadata from SSE', () async {
+      final client = http_testing.MockClient((request) async {
+        expect(request.url.path, '/v1/ask');
+        expect(request.headers['accept'], 'text/event-stream');
+        expect(jsonDecode(request.body), {
+          'question': 'Comment faire ?',
+          'language': 'fr',
+          'history': [],
+        });
+        return http.Response.bytes(
+          utf8.encode(
+            'event: sources\n'
+            'data: {"found":true,"sources":[{"title":"Règlement","issuer":"UBMA","url":"https://univ-annaba.dz/reglement.pdf","page_start":4,"page_end":5,"article_ref":"12"}]}\n\n'
+            'event: token\n'
+            'data: {"text":"Réponse"}\n\n'
+            'event: complete\n'
+            'data: {"found":true}\n\n',
+          ),
+          200,
+        );
       });
+      final api = DaliliApi(client: client);
 
-      expect(answer.found, isFalse);
-      expect(answer.answer, isEmpty);
-      expect(answer.sources, hasLength(1));
-      expect(answer.sources.single.file, 'valid.pdf');
+      final events = await api.ask('Comment faire ?', 'fr').toList();
+      api.close();
+
+      expect(events.map((event) => event.type), [
+        'sources',
+        'token',
+        'complete',
+      ]);
+      expect(events.first.sources.single.file, 'Règlement');
+      expect(events.first.sources.single.page, 4);
+      expect(events.first.sources.single.pageEnd, 5);
+      expect(events.first.sources.single.articleRef, '12');
+      expect(events[1].text, 'Réponse');
     });
+
+    test('sends earlier turns for follow-up questions', () async {
+      final client = http_testing.MockClient((request) async {
+        expect(jsonDecode(request.body)['history'], [
+          {'question': 'Recours ?', 'answer': '1. Déposer.'},
+        ]);
+        return http.Response('event: complete\ndata: {"found":false}\n\n', 200);
+      });
+      final api = DaliliApi(client: client);
+      await api
+          .ask(
+            'Et pour le master ?',
+            'fr',
+            history: [
+              {'question': 'Recours ?', 'answer': '1. Déposer.'},
+            ],
+          )
+          .toList();
+      api.close();
+    });
+
+    test('uploads WAV audio and returns the transcript', () async {
+      final client = http_testing.MockClient((request) async {
+        expect(request.url.path, '/v1/transcribe');
+        expect(request.url.queryParameters['language'], 'ar');
+        expect(request.headers['content-type'], startsWith('audio/wav'));
+        expect(request.bodyBytes.sublist(0, 4), utf8.encode('RIFF'));
+        return http.Response.bytes(
+          utf8.encode('{"text":" كيفاش ندير recours "}'),
+          200,
+        );
+      });
+      final api = DaliliApi(client: client);
+      final wav = wavFromPcm16(Uint8List(32000), 16000);
+      expect(await api.transcribe(wav, 'ar'), 'كيفاش ندير recours');
+      api.close();
+    });
+
+    test('maps transcription failures to API errors', () async {
+      final api = DaliliApi(
+        client: http_testing.MockClient((_) async => http.Response('', 429)),
+      );
+      expect(
+        () => api.transcribe(wavFromPcm16(Uint8List(32000), 16000), 'fr'),
+        throwsA(isA<DaliliApiException>()),
+      );
+    });
+  });
+
+  test('wraps PCM in a valid WAV header', () {
+    final wav = wavFromPcm16(Uint8List(32000), 16000);
+    final header = ByteData.sublistView(wav, 0, 44);
+    expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+    expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+    expect(header.getUint32(4, Endian.little), 36 + 32000);
+    expect(header.getUint32(24, Endian.little), 16000);
+    expect(header.getUint32(40, Endian.little), 32000);
+    expect(wav.length, 44 + 32000);
   });
 }

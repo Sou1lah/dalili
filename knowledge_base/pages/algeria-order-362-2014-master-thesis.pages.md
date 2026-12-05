@@ -10,239 +10,87 @@ retrieved_date: "2026-11-27"
 source_sha256: "7933f9af5dde70ed510ca6b7a01dc913feb3bb40a01bccd7645d5a9c448cee88"
 source_bytes: "85342"
 source_pages: "3"
-extracted_text_chars: "5599"
+extracted_text_chars: "5482"
 original_file: "algeria-order-362-2014-master-thesis.pdf"
 authority: "National reference; reproduced by a university."
 status_note: "Check the legal index and current MESRS/JORADP texts for later amendments."
-extraction_status: "text_extracted_review"
+extraction_status: "gemini_ocr_review"
 ---
 
-# Ministerial Order 362: Master thesis preparation and defense — page-indexed text
+# Ministerial Order 362: Master thesis preparation and defense — page-indexed text (Gemini OCR, review before trusting)
 
 ## Source PDF page 1
 
-REpUBLiQUEALGERIENNEDEMoCRATiQUE［TPOPULAIRE
+REPUBLIQUE ALGERIENNE DEMOCRATIQUE ET POPULAIRE
 
-    MIMSTER［DEL            ENS［lGN［M［NTSUpERIEURETD［LARECHERCHESCl［NTiFiQUE
+MINISTERE DE L'ENSEIGNEMENT SUPERIEUR ET DE LA RECHERCHE SCIENTIFIQUE
 
+Arrêté n° 362 du 09 JUIN 2014
+fixant les modalités d'élaboration et de soutenance du mémoire du master
 
+Le Ministre de l'Enseignement Supérieur et de la Recherche Scientifique,
 
+- Vu la loi n°99-05 du 18 Dhou El Hidja 1419 correspondant au 04 avril 1999, modifiée et complétée, portant loi d'orientation sur l'enseignement supérieur ;
+- Vu le décret présidentiel n° 14-154 du 5 Rajab 1435 correspondant au 5 mai 2014, portant nomination des membres du Gouvernement ;
+- Vu le décret exécutif n° 03-279 du 24 Joumada El Thania 1424 correspondant au 23 Août 2003, modifié et complété, fixant les missions et les règles particulières d'organisation et de fonctionnement de l'université ;
+- Vu le décret exécutif n° 05-299 du 11 Rajab 1426 correspondant au 16 Août 2005, fixant les missions et les règles particulières d'organisation et de fonctionnement du centre universitaire ;
+- Vu le décret exécutif n° 05-500 du 27 Dhou El Kaada 1426 correspondant au 29 décembre 2005, fixant les missions et les règles particulières d'organisation et de fonctionnement de l'école hors université ;
+- Vu le décret exécutif n° 08 - 265 du 17 Châabane 1429 correspondant au 19 août 2008 portant régime des études en vue de l'obtention du diplôme de licence, du diplôme de master et du diplôme de doctorat ;
+- Vu le décret exécutif n°13-77 du 18Rabie El Aouel 1434 correspondant au 30 janvier 2013, fixant les attributions du ministre de l'enseignement supérieur et de la recherche scientifique ;
+- Vu l'arrêté n°712 du 03 novembre 2011 fixant les modalités d'évaluation, de progression et d'orientation dans les cycles d'études en vue de l'obtention des diplômes de licence et de master.
 
-                                               A，，e．5番㌢09」剛ll
-                  fixantiesmodalites d   eIaboratiohetde soutehanCedumemoiredu master
+ARRETE
 
-
-
-
-LeMihistredeI          EnseighemehtSuperieuretdeIaRecherl：heSciehtifique．
-
-
-
-     −VuIaIoin099−05du         180houEiHidja1419correspondantauO4avriI1999，mOdi碓eetcompietee，
-
-
-POrtantl0idiorientationSurllenselgnementSuperieur；
-
-     −VuiedecretpresidentieIn014−154du5Rajab1435correspondantauSmai2014，POrtantnomination
-
-
-desmembresduGouvernement；
-
-     −Vuledecretexecutifn003−279du24IoumadaEIThania1424correspondantau23AoOt2003，modifie
-
-
-et compiete，fixantles missions eties regies particuiieres d         organisation et de fonctionnement de
-
-
-I   universite；
-
-
-    −VuIedecl・eteXeCutifn005−299dullRajab1426correspondantauleAoat2005，fixantIesmissionset
-
-
-iesreglesparticuiiとresd       organisationetdefonctionnementducentreuniversitaire；
-
-    −Vuledecretexecutifn005−500du27DhouEIKaada1426correspondantau29decembre2005，fixant
-
-
-lesmissionsetiesreglesparticuiiereSd       Organisationetdefonctionnementdeltcoiehorsuniversite；
-
-    −Vuiedecretexecutifn008−265du17Chaabane1429correspondantau19aoOt2008portantregIme
-
-
-desetudesenvuedei          obtentiondudipI6medeiicence，dudipi6medemasteretdudipIemededoctorati
-
-    −VuIedecretexecutifno13−77du18RabieEIAouei1434correspondantau30janvier2013，fixantles
-
-
-attributionsduministredei      enselgnementSUperieuretdeIarecherchescientifique；
-
-    −Vui      al．rete no712du O3    novembre2011fixantIes modaIites d    evaiuation，de progressjon et
-
-
-d    orientationdansIescYCiesd     etudesenvuedel    obtentiondesdip16mesdeiicenceetdemaster．
-
-
-
-
-                                                    ARRETt
-
-
-    Articieler：Conformementauxdispositionsdel           articie9dudecretexecutifn008−265du17Chabane
-
-
-1429correspondantau19aoOt2008，C主dessusvise，Iepresentarretea pourobjetdefixer．lesmodalites
-
-
-d    eIaborationetdesoutenancedumemoiredumaster．
-
-
-
-
-                                                                        呼
+Article 1er : Conformément aux dispositions de l'article 9 du décret exécutif n°08-265 du 17 Chabane 1429 correspondant au 19 août 2008, ci-dessus visé, le présent arrêté a pour objet de fixer les modalités d'élaboration et de soutenance du mémoire du master.
 
 ## Source PDF page 2
 
-AIl・2日        objectifdu memoiredemasterestdedevelopperchezlecandidat．descapacjtesde
+Art. 2 : L'objectif du mémoire de master est de développer chez le candidat, des capacités de démonstration et de raisonnement scientifique, de synthèse, d'interprétation de résultats d'événements et de faits, et de transcription de ces résultats sous une forme exploitable.
 
- demonStrationetderaisonnementscientmque′desynthese′dinterpretationderesultatsd′evenementset
+Art. 3 : Les thèmes des mémoires de master doivent être définis pour répondre à des objectifs pédagogiques de formation d'une part, et à des objectifs de recherche et de développement économique et social, d'autre part.
 
- defaits・etdetranscriptiondecesresultatssousuneformeexpIoitabie．
+Art. 4 : Le comité scientifique du département valide les thèmes de mémoire proposés, dans le cadre du master, par l'équipe de formation, et les porte à la connaissance des étudiants par voie d'affichage et de tout autre support d'information.
 
+Art. 5 : La répartition des thèmes de mémoire, entre les étudiants, est à la charge du responsable de filière et des responsables de spécialités en coordination avec le chef de département. Un classement par ordre de mérite peut être effectué, en tant que de besoin, pour départager les étudiants dans le choix des thèmes de mémoire.
 
+Art. 6 : Le mémoire du Master est sanctionné par l'élaboration d'un document dont la forme, la consistance et les délais de réalisation sont fixés par l'équipe de formation.
 
-    Art・3；Lesthemesdesmemoiresdemasterdoiventetredef面spourrepondreadesobjectifs
+Art. 7 : Le mémoire du Master doit faire l'objet d'une soutenance publique.
 
- pedagogiqueSdeformationd       …ePart・etadeSObjectifSderechercheetdedeveIoppementeconomique
- etsociaI，d   autrepart．
+Art. 8 : Une seule session de soutenance est prévue à la fin de l'année universitaire. Cependant, une seconde session peut être organisée au mois de septembre de la même année universitaire pour des raisons dûment justifiées par les encadreurs.
 
+Art. 9 : Le calendrier de dépôt des mémoires de Master et les dates des soutenances doivent être, obligatoirement, portés à la connaissance des étudiants par voie d'affichage et de tout autre support d'information.
 
+Art. 10 : Le responsable de filière, en coordination avec le chef de département, désigne les membres du jury de soutenance du mémoire de master.
 
-    Alt・4江ecomitescient柄uedudepartementvaiidelesthemesdememoirepropoSeS，dansiecadre
+Le conseil scientifique de la faculté, ou de l'institut, fixe la méthode globale d'évaluation et de notation du mémoire, sous la forme d'une grille de notation prenant en charge les trois (03) volets: manuscrit, exposé oral et réponses aux questions.
 
-dumaster′parrequipedeformation′etiesportealaconnaissancedeSetudiantSparVOiedlamchageetde
+Art. 11 : Le jury de soutenance est composé de trois (03) à cinq (05) membres dont:
+- Un président.
+- Un examinateur.
+- Un encadreur (rapporteur).
+- Un co - encadreur, si la réalisation du travail le nécessite.
 
-toutautresupportd    information．
-
-
-   Art・5：Larepartition desthemesdememoire′entrelesetudiants′eStも−lachargedu
-
-responsabIe de filiere et des responsables de specialites en coordination avecIe chefde
-departement・UnCIassementparordredemeritepeutetreeffectue′entantqueClebesoin，pour
-
-departagerlesetudiantSdansIechoixdeSthemesdememoire，
-
-
-   Art・6：LememoireduMaStereStSanCtionnepar−Ielaborationd・undocumentdontiaforme，la
-
-ConSistanceetIesdとIaisderealisationsontfixesparltquipedeformation．
-
-
-   Art・7：LememoireduMasterdoitfairell0bjetdlunesoutenancepubIique．
-
-
-   Art・8：UneSeulesesSiondesoutenanceestprevueaIafindel・anneeuniversitaire・Cependant，
-
-unesecondesessionpeutetreorganiseeaumoisdeseptembrede−amemeanneeuniversitaire
-
-pourdesraisonsdOmentjusti龍esparlesencadreurS．
-
-
-   Art・9：Lecalendrierdedep6tdeSmemOiresdeMasteretlesdatesdessoutenancesdoivent
-
-etre・ObIigatoirement′POrteSaIaconnaiSSanCedesetudiantsparvoied・afGchageetdetoutautre
-
-Supportd   information．
-
-
-
-   Art・10：Leresponsabledefiliere・enCoOrdinationaveclechefdedepartement，deSigneles
-
-membresdujurydesoutenancedumemoiredemaSter．
-
-
-   Lec。nSeilscientifiquedeiafacuItと′Oudellinstitut′GxelamethodegIobaledlevaIuationetde
-
-notationdumemoire′SOuSlaformed′unegrilIedenotationprenantenChargeIestrois（03）
-
-VOIets：manuSCrit′eXpoSeOraletreponsesauxquestions．
-
-
-
-  Art・11：LejWYdesoutenanceestcomposedetrois（03）acinq（05）membresdont：
-
-  −Unpresident．
-
-  −Unexaminateur．
-
-  −Unencadreur〈rapporteur）．
-
-  −Unco−enCadreur，SiIareaiisationdutravailIenecessite．
-
-
-
-  UnsecondexaminateurouunmembreinviteeventueIpeuventetresoIiicites．
-
-
-
-
-                                                              圏
-                                                                              ／
+Un second examinateur ou un membre invité éventuel peuvent être sollicités.
 
 ## Source PDF page 3
 
-Art・12：AI           issudeSdeIiberations，Iejurydesoutenancedumemoiredemasterdecernellune
+Art. 12 : A l'issu des délibérations, le jury de soutenance du mémoire de master décerne l'une des mentions suivantes :
 
- desmentionssuivantes：
+| Grade | Note | Mention |
+| --- | --- | --- |
+| A | 18 ≤ N ≤20 | EXCELLENT |
+| B | 16 ≤ N <18 | TRES BIEN |
+| C | 14 ≤ N < 16 | BIEN |
+| D | 12 ≤ N < 14 | ASSEZ BIEN |
+| E | 10 ≤ N < 12 | PASSABLE |
 
+Art. 13 : le jury de soutenance du mémoire de master est souverain dans ses délibérations.
 
+Art. 14 : La note du mémoire de master n'entre pas dans le système de compensation.
 
+Art. 15 : Le Directeur Général des Enseignements et la Formation Supérieurs et les Directeurs d'établissements universitaires, sont chargés, chacun en ce qui le concerne, de l'application du présent arrêté qui sera publié au bulletin officiel de l'Enseignement Supérieur et de la Recherche Scientifique.
 
-    Grade                   疲                 FR       Mention
+Le Ministre de l'Enseignement Supérieur
+et de la Recherche Scientifique
 
-      A             T       S#           EXCELLENT
-
-
-
-      B         h       T    3               TRESBはN
-
-
-
-      C         H       T       3        b    BiEN
-
-
-
-     D          (   T       3        B       ASSEZBIEN
-
-
-
-      E                 T        3       "    PASSABLE
-
-
-
-
-   Art・13：lejurydesoutenancedumemoiredemasterest50uVeraindanssesd訓berations．
-
-
-   Art・14；Lanotedumemoiredemaste…′entrepasdansIesystemedecompensation．
-
-
-   Alt・15：LeDirecteurGeneraldesEnseignementsetlaFormationSuperieursetiesDirecteurs
-
-dttablissementS…iversitaires′SontCharges′Chacunencequileconcerne′deI・applicationdu
-
-presentarretequiserapu肌eaubuiletinofmielde一′EnseignementSuperieuretdeIaRecherche
-
-Scientifique．
-
-
-
-
-                                     しeMinistl・edel′EnSeignementsuperieur
-
-                                             etdelaRechercheScientifique
-
-
-
-
-                                                                           詔

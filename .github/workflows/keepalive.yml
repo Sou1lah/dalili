@@ -1,0 +1,16 @@
+name: Keep backend awake
+
+# Render's free tier sleeps after 15 idle minutes and takes about a minute to wake.
+# GitHub runs scheduled workflows only from the default branch, so this starts working once merged to main.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        run: curl -fsS --max-time 120 --retry 2 "${{ vars.DALILI_API_URL || 'https://dalili-api-p5w6.onrender.com' }}/health"

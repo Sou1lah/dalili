@@ -44,7 +44,7 @@ def main():
     for path in sorted(Path(KB_DIR).glob("*.pages.md")):
         meta, pages = parse(path.read_text(encoding="utf-8"))
         # Scans without reviewed OCR would add noise, see knowledge_base/README.md.
-        if meta.get("extraction_status") != "text_extracted_review":
+        if meta.get("extraction_status") not in ("text_extracted_review", "gemini_ocr_review"):
             print(f"skip {path.name}: {meta.get('extraction_status')}")
             continue
         source = meta.get("original_file") or path.name
