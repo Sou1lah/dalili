@@ -1,40 +1,66 @@
 class SourceRef {
-  const SourceRef({required this.file, required this.page});
-
-  final String file;
-  final int page;
-}
-
-class Answer {
-  const Answer({
-    required this.found,
-    required this.answer,
-    required this.sources,
+  const SourceRef({
+    required this.file,
+    required this.page,
+    this.pageEnd,
+    this.issuer,
+    this.url,
+    this.articleRef,
+    this.sectionRef,
   });
 
-  final bool found;
-  final String answer;
-  final List<SourceRef> sources;
+  final String file;
+  final int? page;
+  final int? pageEnd;
+  final String? issuer;
+  final String? url;
+  final String? articleRef;
+  final String? sectionRef;
 
-  factory Answer.fromJson(Map<String, dynamic> json) {
-    final rawSources = json['sources'];
-    final sources = <SourceRef>[];
-
-    if (rawSources is List) {
-      for (final item in rawSources) {
-        if (item is! Map) continue;
-        final file = item['file'];
-        final page = item['page'];
-        if (file is String && page is num) {
-          sources.add(SourceRef(file: file, page: page.toInt()));
-        }
-      }
-    }
-
-    return Answer(
-      found: json['found'] == true,
-      answer: json['answer'] is String ? json['answer'] as String : '',
-      sources: List.unmodifiable(sources),
+  factory SourceRef.fromApi(Map item) {
+    final title = item['title'];
+    final file = item['file'];
+    final pageStart = item['page_start'] ?? item['page'];
+    final pageEnd = item['page_end'];
+    return SourceRef(
+      file: title is String
+          ? title
+          : file is String
+          ? file
+          : 'Source',
+      page: pageStart is num ? pageStart.toInt() : null,
+      pageEnd: pageEnd is num ? pageEnd.toInt() : null,
+      issuer: item['issuer'] is String ? item['issuer'] as String : null,
+      url: item['url'] is String ? item['url'] as String : null,
+      articleRef: item['article_ref'] is String
+          ? item['article_ref'] as String
+          : null,
+      sectionRef: item['section_ref'] is String
+          ? item['section_ref'] as String
+          : null,
     );
   }
+
+  static List<SourceRef> fromApiList(dynamic rawSources) {
+    if (rawSources is! List) return const [];
+    return List.unmodifiable(
+      rawSources.whereType<Map>().map(SourceRef.fromApi),
+    );
+  }
+}
+
+class AskEvent {
+  const AskEvent({
+    required this.type,
+    this.found,
+    this.text,
+    this.sources = const [],
+    this.procedureId,
+  });
+
+  final String type;
+  final bool? found;
+  final String? text;
+  final List<SourceRef> sources;
+  final String? procedureId;
 }

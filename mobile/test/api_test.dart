@@ -1,32 +1,12 @@
 import 'dart:convert';
 
 import 'package:dalili_app/api.dart';
-import 'package:dalili_app/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart' as http_testing;
 
 void main() {
   group('DaliliApi', () {
-    final api = DaliliApi();
-
-    test('returns a sample answer with a source reference', () async {
-      final answer = await api.ask('transcript', 'fr');
-
-      expect(answer.found, isTrue);
-      expect(answer.answer.split('\n'), hasLength(3));
-      expect(answer.sources, hasLength(1));
-      expect(answer.sources.single.page, 12);
-      expect(answer.sources.single.file, contains('guide'));
-    });
-
-    test('returns no answer for weather questions', () async {
-      final answer = await api.ask('weather tomorrow', 'en');
-
-      expect(answer.found, isFalse);
-      expect(answer.answer, isEmpty);
-      expect(answer.sources, isEmpty);
-    });
-
     test('decodes UTF-8 response bytes', () {
       final response = http.Response.bytes(
         utf8.encode('{"answer":"démarche"}'),
@@ -36,21 +16,41 @@ void main() {
       expect(DaliliApi.decodeResponse(response)['answer'], 'démarche');
     });
 
-    test('parses missing and malformed fields safely', () {
-      final answer = Answer.fromJson({
-        'found': null,
-        'answer': null,
-        'sources': [
-          {'file': 'guide.pdf', 'page': '12'},
-          {'file': 'valid.pdf', 'page': 4},
-          null,
-        ],
+    test('streams answer tokens and source metadata from SSE', () async {
+      final client = http_testing.MockClient((request) async {
+        expect(request.url.path, '/v1/ask');
+        expect(request.headers['accept'], 'text/event-stream');
+        expect(jsonDecode(request.body), {
+          'question': 'Comment faire ?',
+          'language': 'fr',
+        });
+        return http.Response.bytes(
+          utf8.encode(
+            'event: sources\n'
+            'data: {"found":true,"sources":[{"title":"Règlement","issuer":"UBMA","url":"https://univ-annaba.dz/reglement.pdf","page_start":4,"page_end":5,"article_ref":"12"}]}\n\n'
+            'event: token\n'
+            'data: {"text":"Réponse"}\n\n'
+            'event: complete\n'
+            'data: {"found":true}\n\n',
+          ),
+          200,
+        );
       });
+      final api = DaliliApi(client: client);
 
-      expect(answer.found, isFalse);
-      expect(answer.answer, isEmpty);
-      expect(answer.sources, hasLength(1));
-      expect(answer.sources.single.file, 'valid.pdf');
+      final events = await api.ask('Comment faire ?', 'fr').toList();
+      api.close();
+
+      expect(events.map((event) => event.type), [
+        'sources',
+        'token',
+        'complete',
+      ]);
+      expect(events.first.sources.single.file, 'Règlement');
+      expect(events.first.sources.single.page, 4);
+      expect(events.first.sources.single.pageEnd, 5);
+      expect(events.first.sources.single.articleRef, '12');
+      expect(events[1].text, 'Réponse');
     });
   });
 }

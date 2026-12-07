@@ -39,6 +39,15 @@ The APK is written to `dist/Dalili.apk`. APKs are ignored by Git because they ar
 
 Use `ANDROID_AVD=Your_AVD_Name npm run android` to choose another emulator. Set `ANDROID_SERIAL` to select a specific connected device for installation.
 
+## Source corpus
+
+The curated, page-addressable Markdown corpus is in `knowledge_base/`. Run
+`python3 scripts/dalili_crawler.py` to refresh it from the approved university
+and ministry sources. The crawler respects `robots.txt`, limits each host to
+60 pages per run, and excludes spreadsheets and presentations. Review
+`knowledge_base/INDEX.md` and verify extracted text against its source before
+using it in student answers.
+
 ## Manual Flutter commands
 
 ```sh
